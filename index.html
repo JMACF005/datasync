@@ -139,7 +139,7 @@
 
     <!-- Modal de Vista Previa de Archivo Individual -->
     <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-5xl w-full max-h-[85vh] flex flex-col shadow-2xl">
             <div class="flex items-center justify-between p-5 border-b border-slate-200 dark:border-slate-800">
                 <div class="flex items-center gap-3">
                     <div class="p-2 rounded-xl bg-blue-500/10 text-blue-500">
@@ -158,6 +158,35 @@
         </div>
     </div>
 
+    <!-- Modal de Progreso de Extracción PDF -->
+    <div id="pdf-progress-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500">
+                    <i data-lucide="file-text" class="w-6 h-6 animate-pulse"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold">Extrayendo Datos del PDF</h3>
+                    <p id="pdf-progress-file" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[260px]">documento.pdf</p>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span id="pdf-progress-text">Preparando páginas...</span>
+                    <span id="pdf-progress-pct" class="text-emerald-500">0%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                    <div id="pdf-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-150" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button onclick="cancelPdfProcessing()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold">
+                    Cancelar / Detener
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- SIDEBAR DE CONTROL Y REGLAS -->
     <aside class="w-full lg:w-80 bg-white dark:bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between shrink-0">
         <div>
@@ -171,7 +200,7 @@
                         <div class="flex items-center gap-1.5">
                             <span class="font-bold text-base tracking-tight">JMACF DataSync AI</span>
                         </div>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">by Sr JMACF</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">by Sr JMACF · v2.1</p>
                     </div>
                 </div>
                 <button id="theme-toggle" title="Cambiar tema Claro / Oscuro" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
@@ -195,6 +224,10 @@
                                 Asistente Gemini AI
                             </span>
                             <span id="ai-status-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500">Local</span>
+                        </button>
+                        <button onclick="copySourceCodeToClipboard()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium text-xs transition text-left">
+                            <i data-lucide="copy" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                            <span>Copiar Código HTML</span>
                         </button>
                         <button onclick="downloadStandaloneHtml()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium text-xs transition text-left">
                             <i data-lucide="github" class="w-4 h-4 text-slate-400 shrink-0"></i>
@@ -305,7 +338,6 @@
 
             <!-- KPI SUMMARY CARDS -->
             <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <!-- KPI 1: Registros en Base Maestra -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex items-center justify-between">
                     <div>
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Registros en Base Maestra</p>
@@ -317,7 +349,6 @@
                     </div>
                 </div>
 
-                <!-- KPI 2: Registros en Nóminas -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex items-center justify-between">
                     <div>
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Registros en Nóminas</p>
@@ -329,7 +360,6 @@
                     </div>
                 </div>
 
-                <!-- KPI 3: Coincidencias Filtradas -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex items-center justify-between">
                     <div>
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Coincidencias Filtradas</p>
@@ -341,7 +371,6 @@
                     </div>
                 </div>
 
-                <!-- KPI 4: Pendientes / No Encontrados -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex items-center justify-between">
                     <div>
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pendientes / No Encontrados</p>
@@ -442,838 +471,849 @@
                         <select id="origin-filter" onchange="renderResultsTable()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-blue-500 text-xs font-medium focus:outline-none">
                             <option value="all">Ver todos en vista</option>
                             <option value="matched">Coincide con BD</option>
-                            <option value="payroll_only">Solo en Nóminas</option>
-                            <option value="db_only">Solo en Base Maestra</option>
+                            <option value="unmatched">No encontrado en BD</option>
                         </select>
                     </div>
                 </div>
 
-                <!-- Contenedor de Tabla Editable -->
+                <!-- Resumen de Totales Numéricos en Vivo -->
+                <div id="totals-bar" class="px-5 py-2.5 bg-slate-50/90 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-300">
+                    <div id="totals-summary" class="flex flex-wrap items-center gap-4">
+                        <span>Mostrando <strong id="visible-rows-count">0</strong> registro(s)</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">Tip: Presiona Enter o sal de la celda para guardar cambios.</span>
+                </div>
+
+                <!-- Contenedor de Tabla -->
                 <div class="overflow-x-auto max-h-[540px]">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead id="results-thead" class="bg-slate-50 dark:bg-slate-800/90 text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider sticky top-0 z-10 border-b border-slate-200 dark:border-slate-800">
+                    <table id="results-table" class="w-full text-left border-collapse text-xs">
+                        <thead id="results-thead" class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 uppercase text-[11px] tracking-wider sticky top-0 z-10">
                             <tr>
-                                <th class="py-3.5 px-4">Estado</th>
-                                <th class="py-3.5 px-4">Origen / Nóminas</th>
-                                <th class="py-3.5 px-4">Similitud</th>
-                                <th class="py-3.5 px-4">Datos Unificados</th>
-                                <th class="py-3.5 px-4 text-right">Acción</th>
+                                <th class="py-3.5 px-4 font-bold">Estado Cruce</th>
+                                <th class="py-3.5 px-4 font-bold">Cédula / ID</th>
+                                <th class="py-3.5 px-4 font-bold">Nombre Completo</th>
+                                <th class="py-3.5 px-4 font-bold">Sueldo / Monto</th>
+                                <th class="py-3.5 px-4 font-bold">Origen / Nómina</th>
+                                <th class="py-3.5 px-4 font-bold text-right">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="results-tbody" class="divide-y divide-slate-200 dark:divide-slate-800">
                             <tr>
-                                <td colspan="5" class="py-14 px-4 text-center text-slate-400">
-                                    <div class="flex flex-col items-center justify-center">
-                                        <i data-lucide="file-search" class="w-10 h-10 mb-2 opacity-40"></i>
-                                        <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Sube tu Base de Datos Maestra (Paso 1) y tus Nóminas (Paso 2)</p>
-                                        <p class="text-xs mt-1 max-w-md">O haz clic en <strong class="text-blue-500">"Cargar Datos de Ejemplo"</strong> en la barra lateral para probar el filtrado de 3 nóminas (Excel + PDF) al instante.</p>
+                                <td colspan="6" class="py-12 px-6 text-center text-slate-400">
+                                    <div class="flex flex-col items-center justify-center gap-2">
+                                        <i data-lucide="folder-search" class="w-8 h-8 text-slate-400/70"></i>
+                                        <p class="font-semibold text-sm text-slate-500 dark:text-slate-400">Sin datos cargados todavía</p>
+                                        <p class="text-xs max-w-md">Sube tu <strong>Base de Datos Maestra</strong> en el Paso 1 y tus <strong>Nóminas</strong> en el Paso 2, o haz clic en <strong>"Cargar Datos de Ejemplo"</strong> en el menú lateral.</p>
                                     </div>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-
-                <!-- Footer de la Tabla -->
-                <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span id="table-footer-count">Mostrando 0 registros</span>
-                    <div class="flex flex-wrap items-center gap-4">
-                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Coincide con BD</span>
-                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Solo en Nóminas</span>
-                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Solo en Base Maestra</span>
-                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-emerald-500/40 border border-emerald-500"></span> Celda Editada</span>
-                    </div>
-                </div>
             </section>
-
         </div>
     </main>
 
-    <!-- LÓGICA DE PROCESAMIENTO, FILTRADO Y EDICIÓN -->
     <script>
         // ==========================================
         // ESTADO GLOBAL DE LA APLICACIÓN
         // ==========================================
         const state = {
-            dbFiles: [],        // Base de Datos Maestra (Paso 1)
-            payrollFiles: [],   // Nóminas a Filtrar (Paso 2)
-            results: [],        // Registros resultantes editables
-            headers: [],        // Columnas unificadas dinámicas
-            editedRecordIds: new Set(),
-            unmatchedCount: 0,
-            geminiApiKey: ''
+            dbFiles: [],        // { id, name, size, rows, columns }
+            payrollFiles: [],   // { id, name, size, rows, columns }
+            masterRecords: [],  // Registros unificados de BD Maestra
+            payrollRecords: [], // Registros unificados de Nóminas
+            matchedRows: [],    // Filas resultantes del cruce/filtrado (editables)
+            customColumns: [],  // Columnas agregadas manualmente por el usuario
+            geminiApiKey: '',
+            pdfCancelRequested: false
         };
 
+        // Inicialización de iconos y eventos de drag & drop
         document.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            setupDragAndDrop('drop-zone-db', 'db', 'drag-active-db');
-            setupDragAndDrop('drop-zone-payroll', 'payroll', 'drag-active-payroll');
+            if (window.lucide) lucide.createIcons();
             setupThemeToggle();
+            setupDropZones();
         });
 
-        // ==========================================
-        // UTILIDADES DE INTERFAZ Y TEMA
-        // ==========================================
         function setupThemeToggle() {
-            document.getElementById('theme-toggle').addEventListener('click', () => {
+            const btn = document.getElementById('theme-toggle');
+            btn.addEventListener('click', () => {
                 document.documentElement.classList.toggle('dark');
+                if (window.lucide) lucide.createIcons();
             });
         }
 
-        function toggleModal(modalId, show) {
-            const modal = document.getElementById(modalId);
-            if (!modal) return;
-            if (show) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            } else {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
+        function setupDropZones() {
+            const configs = [
+                { zoneId: 'drop-zone-db', activeClass: 'drag-active-db', role: 'db' },
+                { zoneId: 'drop-zone-payroll', activeClass: 'drag-active-payroll', role: 'payroll' }
+            ];
+
+            configs.forEach(({ zoneId, activeClass, role }) => {
+                const zone = document.getElementById(zoneId);
+                if (!zone) return;
+
+                ['dragenter', 'dragover'].forEach(evt => {
+                    zone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        zone.classList.add(activeClass);
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach(evt => {
+                    zone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        zone.classList.remove(activeClass);
+                    });
+                });
+
+                zone.addEventListener('drop', (e) => {
+                    const files = e.dataTransfer?.files;
+                    if (files && files.length) {
+                        handleRoleFilesSelect(files, role);
+                    }
+                });
+            });
         }
 
+        // ==========================================
+        // NOTIFICACIONES Y MODALES
+        // ==========================================
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-600 text-white',
+                info: 'bg-slate-800 dark:bg-slate-700 text-white'
+            };
             const toast = document.createElement('div');
-            const styles = {
-                success: 'bg-emerald-600 text-white border-emerald-500',
-                error: 'bg-rose-600 text-white border-rose-500',
-                warning: 'bg-amber-500 text-slate-950 border-amber-400',
-                info: 'bg-slate-800 text-white border-slate-700'
-            };
-            const icons = {
-                success: 'check-circle-2',
-                error: 'alert-circle',
-                warning: 'alert-triangle',
-                info: 'info'
-            };
-
-            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
-            toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            toast.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-all ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
-            lucide.createIcons({ root: toast });
-
-            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3800);
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 250);
+            }, 3400);
+        }
+
+        function toggleModal(modalId, show) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            if (show) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function saveApiKey() {
+            const val = document.getElementById('gemini-api-key').value.trim();
+            state.geminiApiKey = val;
+            const badge = document.getElementById('ai-status-badge');
+            if (val) {
+                badge.textContent = 'Gemini AI';
+                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-500 font-bold';
+                showToast('API Key de Gemini configurada para esta sesión.', 'success');
+            } else {
+                badge.textContent = 'Local';
+                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500';
+                showToast('Modo local activado (sin API Key).', 'info');
+            }
+            toggleModal('ai-modal', false);
         }
 
         function updateSimilarityLabel(val) {
             document.getElementById('similarity-value').textContent = `${val}%`;
         }
 
-        function saveApiKey() {
-            const key = document.getElementById('gemini-api-key').value.trim();
-            state.geminiApiKey = key;
-            const badge = document.getElementById('ai-status-badge');
-            if (key) {
-                badge.textContent = 'Gemini Activo';
-                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold';
-                showToast('Clave API de Gemini configurada.', 'success');
-            } else {
-                badge.textContent = 'Local';
-                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500';
-                showToast('Modo local activado.', 'info');
-            }
-            toggleModal('ai-modal', false);
-        }
-
         // ==========================================
-        // DRAG & DROP Y LECTURA DE EXCEL / PDF
+        // CARGA Y PARSEO DE ARCHIVOS (EXCEL / CSV / PDF)
         // ==========================================
-        function setupDragAndDrop(elementId, role, activeClass) {
-            const zone = document.getElementById(elementId);
-            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
-                zone.addEventListener(evt, e => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                });
-            });
-            ['dragenter', 'dragover'].forEach(evt => zone.addEventListener(evt, () => zone.classList.add(activeClass)));
-            ['dragleave', 'drop'].forEach(evt => zone.addEventListener(evt, () => zone.classList.remove(activeClass)));
-            zone.addEventListener('drop', e => {
-                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                    handleRoleFilesSelect(e.dataTransfer.files, role);
-                }
-            });
-        }
-
         async function handleRoleFilesSelect(fileList, role) {
-            const files = Array.from(fileList);
+            const files = Array.from(fileList || []);
             if (!files.length) return;
-
-            const targetList = role === 'db' ? state.dbFiles : state.payrollFiles;
-            const label = role === 'db' ? 'Base de Datos Maestra' : 'Nómina';
 
             for (const file of files) {
                 const ext = file.name.split('.').pop().toLowerCase();
                 try {
-                    let parsed = null;
                     if (['xlsx', 'xls', 'csv'].includes(ext)) {
-                        parsed = await parseExcelFile(file);
-                    } else if (ext === 'pdf' && role === 'payroll') {
-                        parsed = await parsePdfFile(file);
+                        const parsed = await parseSpreadsheetFile(file);
+                        addParsedFileToRole(file, parsed.rows, parsed.columns, role);
+                    } else if (ext === 'pdf') {
+                        if (role === 'db') {
+                            showToast('Para Base de Datos Maestra se recomienda Excel/CSV; extrayendo PDF...', 'warning');
+                        }
+                        const parsed = await parsePdfFile(file);
+                        if (parsed && parsed.rows.length > 0) {
+                            addParsedFileToRole(file, parsed.rows, parsed.columns, role);
+                        } else if (!state.pdfCancelRequested) {
+                            showToast(`No se detectaron filas estructuradas en ${file.name}.`, 'warning');
+                        }
                     } else {
-                        showToast(`Formato no permitido en ${label}: ${file.name}`, 'error');
-                        continue;
-                    }
-
-                    if (parsed && parsed.rows.length > 0) {
-                        targetList.push({
-                            id: `${role}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                            name: file.name,
-                            type: ext === 'pdf' ? 'pdf' : 'excel',
-                            rows: parsed.rows,
-                            headers: parsed.headers
-                        });
-                        showToast(`${label} cargada: ${file.name} (${parsed.rows.length} registros)`, 'success');
-                    } else {
-                        showToast(`No se encontraron filas legibles en "${file.name}".`, 'warning');
+                        showToast(`Formato no soportado: ${file.name}`, 'error');
                     }
                 } catch (err) {
                     console.error(err);
-                    showToast(`Error leyendo "${file.name}": ${err.message}`, 'error');
+                    showToast(`Error al leer ${file.name}: ${err.message}`, 'error');
                 }
             }
 
-            document.getElementById(role === 'db' ? 'file-input-db' : 'file-input-payroll').value = '';
+            // Reset input para permitir volver a subir el mismo archivo
+            const inputEl = document.getElementById(role === 'db' ? 'file-input-db' : 'file-input-payroll');
+            if (inputEl) inputEl.value = '';
+
+            rebuildMasterAndPayroll();
             refreshKeySelectors();
-            renderUploadedFileLists();
             runPayrollMatching();
+            renderFilesLists();
+            updateKpis();
         }
 
-        function parseExcelFile(file) {
+        function parseSpreadsheetFile(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     try {
                         const data = new Uint8Array(e.target.result);
-                        const workbook = XLSX.read(data, { type: 'array' });
-                        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-                        const rawJson = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+                        const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
 
-                        const cleanedRows = rawJson.map(row => {
-                            const cleanObj = {};
-                            for (const [k, v] of Object.entries(row)) {
-                                const cleanKey = String(k).trim();
-                                if (!cleanKey.startsWith('__EMPTY')) {
-                                    cleanObj[cleanKey] = String(v).trim();
-                                } else if (String(v).trim() !== '') {
-                                    cleanObj[`Columna_${cleanKey.replace('__EMPTY_', '') || '1'}`] = String(v).trim();
+                        if (!rawRows.length) {
+                            resolve({ rows: [], columns: [] });
+                            return;
+                        }
+
+                        const columnsSet = new Set();
+                        const cleanRows = rawRows.map(r => {
+                            const obj = {};
+                            Object.keys(r).forEach(k => {
+                                const colName = String(k).trim() || 'Columna';
+                                columnsSet.add(colName);
+                                let val = r[k];
+                                if (val instanceof Date && !isNaN(val)) {
+                                    val = val.toISOString().split('T')[0];
                                 }
-                            }
-                            return cleanObj;
-                        }).filter(r => Object.values(r).some(val => val !== ''));
+                                obj[colName] = val === null || val === undefined ? '' : String(val).trim();
+                            });
+                            return obj;
+                        }).filter(row => Object.values(row).some(v => v !== ''));
 
-                        const headers = cleanedRows.length > 0 ? Object.keys(cleanedRows[0]) : [];
-                        resolve({ rows: cleanedRows, headers });
+                        resolve({ rows: cleanRows, columns: Array.from(columnsSet) });
                     } catch (err) {
                         reject(err);
                     }
                 };
-                reader.onerror = () => reject(new Error('No se pudo leer el archivo Excel.'));
+                reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
                 reader.readAsArrayBuffer(file);
             });
         }
 
+        // Extractor de PDF usando PDF.js agrupando texto por línea (Y) y columna (X)
         async function parsePdfFile(file) {
+            if (!window.pdfjsLib) {
+                throw new Error('PDF.js no cargó correctamente.');
+            }
+            state.pdfCancelRequested = false;
+            toggleModal('pdf-progress-modal', true);
+            document.getElementById('pdf-progress-file').textContent = file.name;
+
             const arrayBuffer = await file.arrayBuffer();
             const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-            let extractedLines = [];
+            const totalPages = pdf.numPages;
 
-            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-                const page = await pdf.getPage(pageNum);
+            const extractedRows = [];
+            const detectedColumns = new Set(['Registro', 'Nombre', 'Cedula', 'Cargo', 'Sueldo', 'Pagina']);
+
+            for (let p = 1; p <= totalPages; p++) {
+                if (state.pdfCancelRequested) {
+                    toggleModal('pdf-progress-modal', false);
+                    showToast('Extracción de PDF cancelada por el usuario.', 'warning');
+                    return { rows: extractedRows, columns: Array.from(detectedColumns) };
+                }
+
+                const pct = Math.round((p / totalPages) * 100);
+                document.getElementById('pdf-progress-text').textContent = `Procesando página ${p} de ${totalPages}...`;
+                document.getElementById('pdf-progress-pct').textContent = `${pct}%`;
+                document.getElementById('pdf-progress-bar').style.width = `${pct}%`;
+
+                // Ceder el hilo brevemente cada 5 páginas para mantener fluida la UI
+                if (p % 5 === 0) {
+                    await new Promise(r => setTimeout(r, 10));
+                }
+
+                const page = await pdf.getPage(p);
                 const textContent = await page.getTextContent();
-                const rowsMap = {};
+                const items = textContent.items || [];
 
-                textContent.items.forEach(item => {
-                    const str = item.str.trim();
-                    if (!str) return;
-                    const y = Math.round(item.transform[5] / 4) * 4;
-                    if (!rowsMap[y]) rowsMap[y] = [];
-                    rowsMap[y].push({ x: item.transform[4], text: str });
+                // Agrupar items por coordenada Y aproximada (tolerancia de 4px)
+                const linesMap = new Map();
+                items.forEach(item => {
+                    if (!item.str || !item.str.trim()) return;
+                    const x = item.transform[4];
+                    const y = item.transform[5];
+                    const yKey = Math.round(y / 4) * 4;
+                    if (!linesMap.has(yKey)) linesMap.set(yKey, []);
+                    linesMap.get(yKey).push({ x, y, text: item.str.trim() });
                 });
 
-                const sortedYs = Object.keys(rowsMap).map(Number).sort((a, b) => b - a);
-                sortedYs.forEach(y => {
-                    const lineItems = rowsMap[y].sort((a, b) => a.x - b.x);
-                    let cells = [];
-                    let currentCell = lineItems[0].text;
-                    for (let i = 1; i < lineItems.length; i++) {
-                        const gap = lineItems[i].x - (lineItems[i - 1].x + lineItems[i - 1].text.length * 4);
-                        if (gap > 16) {
-                            cells.push(currentCell.trim());
-                            currentCell = lineItems[i].text;
-                        } else {
-                            currentCell += ' ' + lineItems[i].text;
+                // Ordenar líneas de arriba hacia abajo (Y descendente en PDF)
+                const sortedY = Array.from(linesMap.keys()).sort((a, b) => b - a);
+
+                for (const yKey of sortedY) {
+                    const lineItems = linesMap.get(yKey).sort((a, b) => a.x - b.x);
+                    const fullLine = lineItems.map(i => i.text).join(' ').replace(/\s+/g, ' ').trim();
+                    if (!fullLine) continue;
+
+                    // Detectar cédula dominicana (001-1234567-8 o 11 dígitos) o registro numérico + nombre
+                    const cedulaMatch = fullLine.match(/ \d{3}-?\d{7}-?\d{1} /);
+                    const amounts = fullLine.match(/ \d{1,3}(?:,\d{3})*(?:\.\d{2}) /g) || [];
+
+                    if (cedulaMatch || amounts.length >= 1) {
+                        const cedula = cedulaMatch ? cedulaMatch[0] : '';
+                        // Intentar extraer nombre: texto alfabético en mayúsculas o palabras consecutivas
+                        const nameCandidate = fullLine
+                            .replace(cedula, '')
+                            .replace(/ \d{1,3}(?:,\d{3})*(?:\.\d{2}) /g, '')
+                            .replace(/^\d+\s+/, '')
+                            .replace(/\s+/g, ' ')
+                            .trim();
+
+                        const sueldo = amounts.length > 0 ? amounts[amounts.length - 1] : '0.00';
+                        const bruto = amounts.length > 1 ? amounts[0] : sueldo;
+
+                        if (nameCandidate.length >= 3 || cedula) {
+                            detectedColumns.add('Sueldo Bruto');
+                            extractedRows.push({
+                                'Cedula': cedula,
+                                'Nombre': nameCandidate.slice(0, 120),
+                                'Sueldo Bruto': bruto,
+                                'Sueldo': sueldo,
+                                'Pagina': String(p),
+                                'Linea Original': fullLine.slice(0, 180)
+                            });
                         }
                     }
-                    cells.push(currentCell.trim());
-                    extractedLines.push(cells);
-                });
+                }
             }
 
-            if (extractedLines.length === 0) return { rows: [], headers: [] };
+            toggleModal('pdf-progress-modal', false);
+            return { rows: extractedRows, columns: Array.from(detectedColumns) };
+        }
 
-            const maxCols = Math.max(...extractedLines.map(l => l.length));
-            let headers = [];
-            let startIdx = 0;
+        function cancelPdfProcessing() {
+            state.pdfCancelRequested = true;
+        }
 
-            if (maxCols > 1 && extractedLines[0].length >= 2) {
-                headers = extractedLines[0].map((h, idx) => h || `Campo_PDF_${idx + 1}`);
-                startIdx = 1;
+        function addParsedFileToRole(file, rows, columns, role) {
+            const entry = {
+                id: `${role}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                name: file.name,
+                size: file.size,
+                rows,
+                columns
+            };
+            if (role === 'db') {
+                state.dbFiles.push(entry);
             } else {
-                headers = ['Nombre', 'Detalle_PDF'];
+                state.payrollFiles.push(entry);
             }
-
-            const rows = [];
-            for (let i = startIdx; i < extractedLines.length; i++) {
-                const line = extractedLines[i];
-                const rowObj = {};
-                if (maxCols > 1 && startIdx === 1) {
-                    headers.forEach((h, idx) => { rowObj[h] = line[idx] || ''; });
-                } else {
-                    rowObj['Nombre'] = line.join(' ');
-                    rowObj['Detalle_PDF'] = '';
-                }
-                if (Object.values(rowObj).some(v => v !== '')) rows.push(rowObj);
-            }
-
-            return { rows, headers };
+            showToast(`Cargado "${file.name}" (${rows.length} filas).`, 'success');
         }
 
-        // ==========================================
-        // MOTOR DE NORMALIZACIÓN Y CRUCE BD vs NÓMINAS
-        // ==========================================
-        function canonicalHeader(header) {
-            const h = header.trim();
-            const lower = h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-            if (/^(nombre|nombre completo|empleado|colaborador|persona|cliente)$/.test(lower)) return 'Nombre';
-            if (/^(cedula|cédula|id|documento|identificacion|codigo|código|no\.? documento)$/.test(lower)) return 'Cédula / ID';
-            if (/^(empresa|nomina|nómina|razon social|compania)$/.test(lower)) return 'Empresa / Nómina';
-            if (/^(departamento|depto|area|division|sucursal|ubicacion|sede|lugar)$/.test(lower)) return 'Departamento / Ubicación';
-            if (/^(cargo|puesto|posicion|rol)$/.test(lower)) return 'Cargo';
-            if (/^(salario|sueldo|monto|aporte|ingreso|total|neto)$/.test(lower)) return 'Salario / Aporte';
-            return h;
-        }
-
-        function normalizeValue(str) {
-            if (!str) return '';
-            let s = String(str).trim();
-            if (document.getElementById('opt-ignore-accents').checked) {
-                s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-            }
-            if (document.getElementById('opt-normalize-id').checked) {
-                // Eliminar guiones y espacios en cédulas dominicanas (ej. 001-1245789-3 -> 00112457893)
-                s = s.replace(/(\d)[-\s]+(\d)/g, '$1$2');
-            }
-            s = s.replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
-            return s;
-        }
-
-        function levenshteinSim(a, b) {
-            if (!a && !b) return 1;
-            if (!a || !b) return 0;
-            if (a === b) return 1;
-            const matrix = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
-            for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
-            for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
-
-            for (let i = 1; i <= a.length; i++) {
-                for (let j = 1; j <= b.length; j++) {
-                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-                    matrix[i][j] = Math.min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
-                }
-            }
-            const maxLen = Math.max(a.length, b.length);
-            return maxLen === 0 ? 1 : (maxLen - matrix[a.length][b.length]) / maxLen;
-        }
-
-        function computeSimilarity(sigA, sigB) {
-            const normA = normalizeValue(sigA);
-            const normB = normalizeValue(sigB);
-            if (!normA || !normB) return 0;
-            if (normA === normB) return 1;
-
-            // Coincidencia exacta por cédula o ID numérico largo (5+ dígitos)
-            const digitsA = normA.match(/\d{5,}/g);
-            const digitsB = normB.match(/\d{5,}/g);
-            if (digitsA && digitsB) {
-                for (const dA of digitsA) {
-                    if (digitsB.includes(dA)) return 1;
-                }
-            }
-
-            const fullLev = levenshteinSim(normA, normB);
-            const tokensA = normA.split(' ').filter(Boolean);
-            const tokensB = normB.split(' ').filter(Boolean);
-            if (!tokensA.length || !tokensB.length) return fullLev;
-
-            const [shorter, longer] = tokensA.length <= tokensB.length ? [tokensA, tokensB] : [tokensB, tokensA];
-            let sum = 0;
-            shorter.forEach(tS => {
-                let best = 0;
-                longer.forEach(tL => {
-                    if (/^\d+$/.test(tS) && /^\d+$/.test(tL) && (tS.startsWith(tL) || tL.startsWith(tS))) {
-                        best = Math.max(best, 0.9);
-                    }
-                    best = Math.max(best, levenshteinSim(tS, tL));
-                });
-                sum += best;
-            });
-
-            return Math.max(fullLev, sum / shorter.length);
-        }
-
-        function getRowSignature(row, selectedKey) {
-            if (selectedKey !== '__auto__' && row[selectedKey]) {
-                return String(row[selectedKey]);
-            }
-            const priority = /(cédula|cedula|id|nombre|codigo|código)/i;
-            const keys = Object.keys(row).filter(k => priority.test(k) && row[k]);
-            if (keys.length > 0) {
-                return keys.slice(0, 2).map(k => row[k]).join(' ');
-            }
-            return Object.values(row).filter(Boolean).slice(0, 2).join(' ');
-        }
-
-        function mergeRecordFields(targetObj, incomingObj) {
-            for (const [col, val] of Object.entries(incomingObj)) {
-                if (!val) continue;
-                if (!targetObj[col]) {
-                    targetObj[col] = val;
-                } else {
-                    const normExisting = normalizeValue(targetObj[col]);
-                    const normIncoming = normalizeValue(val);
-                    // Preferir la versión más descriptiva si contienen la misma raíz (ej. "h. Dubai - Operaciones" sobre "h. Dubai")
-                    if (val.length > targetObj[col].length && (normIncoming.includes(normExisting.slice(0, 4)) || normExisting.includes(normIncoming.slice(0, 4)))) {
-                        targetObj[col] = val;
-                    } else if (normExisting !== normIncoming && (col === 'Salario / Aporte' || col === 'Departamento / Ubicación' || col === 'Cargo')) {
-                        // Si una segunda nómina trae un dato complementario más completo
-                        if (!targetObj[col].includes(val)) {
-                            targetObj[col] = `${targetObj[col]} | ${val}`;
-                        }
-                    }
-                }
-            }
-        }
-
-        function runPayrollMatching() {
-            const filterMode = document.getElementById('filter-mode-select').value;
-            const threshold = parseInt(document.getElementById('similarity-slider').value, 10) / 100;
-            const dbKey = document.getElementById('db-key-select').value;
-            const payrollKey = document.getElementById('payroll-key-select').value;
-
-            const headerSet = new Set();
-            const dbRecords = [];
-            const payrollRecords = [];
-
-            // 1. Indexar Base de Datos Maestra
-            state.dbFiles.forEach(file => {
-                file.rows.forEach(raw => {
-                    const mapped = {};
-                    for (const [k, v] of Object.entries(raw)) {
-                        const ck = canonicalHeader(k);
-                        headerSet.add(ck);
-                        if (String(v).trim() !== '') mapped[ck] = String(v).trim();
-                    }
-                    dbRecords.push({
-                        fileName: file.name,
-                        sig: getRowSignature(mapped, dbKey),
-                        data: mapped,
-                        matched: false
-                    });
-                });
-            });
-
-            // 2. Indexar y agrupar registros entre las múltiples Nóminas
-            state.payrollFiles.forEach(file => {
-                file.rows.forEach(raw => {
-                    const mapped = {};
-                    for (const [k, v] of Object.entries(raw)) {
-                        const ck = canonicalHeader(k);
-                        headerSet.add(ck);
-                        if (String(v).trim() !== '') mapped[ck] = String(v).trim();
-                    }
-                    const sig = getRowSignature(mapped, payrollKey);
-
-                    // Verificar si este empleado ya apareció en otra nómina subida para consolidar sus datos
-                    let existingPayrollGroup = null;
-                    let bestGroupScore = 0;
-                    for (const grp of payrollRecords) {
-                        const s = computeSimilarity(sig, grp.sig);
-                        if (s >= threshold && s > bestGroupScore) {
-                            bestGroupScore = s;
-                            existingPayrollGroup = grp;
-                        }
-                    }
-
-                    if (existingPayrollGroup) {
-                        mergeRecordFields(existingPayrollGroup.data, mapped);
-                        if (!existingPayrollGroup.files.includes(file.name)) {
-                            existingPayrollGroup.files.push(file.name);
-                        }
-                        if (sig.length > existingPayrollGroup.sig.length) {
-                            existingPayrollGroup.sig = sig;
-                        }
-                    } else {
-                        payrollRecords.push({
-                            files: [file.name],
-                            sig: sig,
-                            data: { ...mapped }
-                        });
-                    }
-                });
-            });
-
-            const finalRows = [];
-            let unmatchedCounter = 0;
-
-            // 3. Cruzar cada registro consolidado de Nómina contra la Base de Datos Maestra
-            payrollRecords.forEach((pRec, idx) => {
-                let bestDb = null;
-                let bestScore = 0;
-
-                for (const dRec of dbRecords) {
-                    const score = computeSimilarity(pRec.sig, dRec.sig);
-                    if (score >= threshold && score > bestScore) {
-                        bestScore = score;
-                        bestDb = dRec;
-                    }
-                }
-
-                if (bestDb) {
-                    bestDb.matched = true;
-                    const merged = { ...bestDb.data };
-                    mergeRecordFields(merged, pRec.data);
-
-                    if (filterMode === 'matches_only' || filterMode === 'all_unified') {
-                        finalRows.push({
-                            id: `match_${idx}_${Date.now()}`,
-                            status: 'matched',
-                            originLabel: `${pRec.files.join(' + ')} ↔ ${bestDb.fileName}`,
-                            similarity: Math.round(bestScore * 100),
-                            data: merged
-                        });
-                    }
-                } else {
-                    unmatchedCounter++;
-                    if (filterMode === 'all_unified' || filterMode === 'not_in_db' || dbRecords.length === 0) {
-                        finalRows.push({
-                            id: `pay_${idx}_${Date.now()}`,
-                            status: 'payroll_only',
-                            originLabel: pRec.files.join(' + '),
-                            similarity: dbRecords.length === 0 ? 100 : 0,
-                            data: { ...pRec.data }
-                        });
-                    }
-                }
-            });
-
-            // 4. Contabilizar registros de Base Maestra sin coincidencia en nóminas
-            dbRecords.forEach((dRec, idx) => {
-                if (!dRec.matched) {
-                    unmatchedCounter++;
-                    if (filterMode === 'all_unified' || filterMode === 'not_in_db') {
-                        finalRows.push({
-                            id: `db_${idx}_${Date.now()}`,
-                            status: 'db_only',
-                            originLabel: dRec.fileName,
-                            similarity: 0,
-                            data: { ...dRec.data }
-                        });
-                    }
-                }
-            });
-
-            state.headers = Array.from(headerSet);
-            state.results = finalRows;
-            state.unmatchedCount = unmatchedCounter;
-            state.editedRecordIds.clear();
-
-            updateKPIs();
-            renderResultsTable();
-        }
-
-        // ==========================================
-        // ACTUALIZACIÓN DE KPIs, SELECTORES Y LISTAS
-        // ==========================================
-        function refreshKeySelectors() {
-            const dbSelect = document.getElementById('db-key-select');
-            const paySelect = document.getElementById('payroll-key-select');
-            const prevDb = dbSelect.value;
-            const prevPay = paySelect.value;
-
-            const dbCols = new Set();
-            state.dbFiles.forEach(f => f.headers.forEach(h => dbCols.add(canonicalHeader(h))));
-
-            const payCols = new Set();
-            state.payrollFiles.forEach(f => f.headers.forEach(h => payCols.add(canonicalHeader(h))));
-
-            dbSelect.innerHTML = `<option value="__auto__">Auto-detectar Cédula / Nombre</option>`;
-            dbCols.forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c;
-                opt.textContent = `BD: ${c}`;
-                dbSelect.appendChild(opt);
-            });
-            if (Array.from(dbCols).includes(prevDb)) dbSelect.value = prevDb;
-
-            paySelect.innerHTML = `<option value="__auto__">Auto-detectar Cédula / Nombre</option>`;
-            payCols.forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c;
-                opt.textContent = `Nómina: ${c}`;
-                paySelect.appendChild(opt);
-            });
-            if (Array.from(payCols).includes(prevPay)) paySelect.value = prevPay;
-        }
-
-        function updateKPIs() {
-            const dbRows = state.dbFiles.reduce((acc, f) => acc + f.rows.length, 0);
-            const payRows = state.payrollFiles.reduce((acc, f) => acc + f.rows.length, 0);
-            const matchedRows = state.results.filter(r => r.status === 'matched').length;
-
-            document.getElementById('kpi-db-total').textContent = dbRows;
-            document.getElementById('kpi-db-sub').textContent = `${state.dbFiles.length} archivo(s) maestro(s)`;
-
-            document.getElementById('kpi-payroll-total').textContent = payRows;
-            document.getElementById('kpi-payroll-sub').textContent = `${state.payrollFiles.length} nómina(s) cargada(s)`;
-
-            document.getElementById('kpi-matched-total').textContent = matchedRows;
-            document.getElementById('kpi-unmatched-total').textContent = state.unmatchedCount;
-
-            document.getElementById('db-files-badge').textContent = `${state.dbFiles.length} archivo(s)`;
-            document.getElementById('payroll-files-badge').textContent = `${state.payrollFiles.length} archivo(s)`;
-        }
-
-        function renderUploadedFileLists() {
-            renderSingleRoleList('db-files-list', state.dbFiles, 'db');
-            renderSingleRoleList('payroll-files-list', state.payrollFiles, 'payroll');
-        }
-
-        function renderSingleRoleList(containerId, list, role) {
-            const container = document.getElementById(containerId);
-            if (list.length === 0) {
-                container.innerHTML = '';
-                return;
-            }
-            container.innerHTML = list.map(file => {
-                const isPdf = file.type === 'pdf';
-                const badgeCls = isPdf ? 'bg-rose-500/10 text-rose-500' : 'bg-emerald-500/10 text-emerald-500';
-                return `
-                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 text-xs">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${badgeCls}">${file.type}</span>
-                            <span class="font-semibold truncate">${file.name}</span>
-                            <span class="text-[11px] text-slate-400 shrink-0">(${file.rows.length} reg.)</span>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0 ml-2">
-                            <button onclick="previewFile('${file.id}', '${role}')" title="Vista previa" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-500/10">
-                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                            </button>
-                            <button onclick="removeRoleFile('${file.id}', '${role}')" title="Eliminar archivo" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10">
-                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    </div>`;
-            }).join('');
-            lucide.createIcons({ root: container });
-        }
-
-        function previewFile(fileId, role) {
-            const list = role === 'db' ? state.dbFiles : state.payrollFiles;
-            const file = list.find(f => f.id === fileId);
-            if (!file) return;
-
-            document.getElementById('preview-title').textContent = file.name;
-            document.getElementById('preview-subtitle').textContent = `${file.rows.length} registros (${role === 'db' ? 'Base de Datos Maestra' : 'Nómina'})`;
-
-            const headers = file.headers;
-            document.getElementById('preview-body').innerHTML = `
-                <table class="w-full text-left border-collapse">
-                    <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase">
-                        <tr>${headers.map(h => `<th class="py-2 px-3 border-b border-slate-200 dark:border-slate-700">${h}</th>`).join('')}</tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-                        ${file.rows.slice(0, 60).map(r => `<tr>${headers.map(h => `<td class="py-2 px-3">${r[h] || '-'}</td>`).join('')}</tr>`).join('')}
-                    </tbody>
-                </table>`;
-            toggleModal('preview-modal', true);
-        }
-
-        function removeRoleFile(fileId, role) {
+        function removeFile(fileId, role) {
             if (role === 'db') {
                 state.dbFiles = state.dbFiles.filter(f => f.id !== fileId);
             } else {
                 state.payrollFiles = state.payrollFiles.filter(f => f.id !== fileId);
             }
+            rebuildMasterAndPayroll();
             refreshKeySelectors();
-            renderUploadedFileLists();
             runPayrollMatching();
-            showToast('Archivo removido.', 'info');
+            renderFilesLists();
+            updateKpis();
         }
 
-        function clearAllData() {
-            state.dbFiles = [];
-            state.payrollFiles = [];
-            state.results = [];
-            state.headers = [];
-            state.unmatchedCount = 0;
-            state.editedRecordIds.clear();
-            refreshKeySelectors();
-            renderUploadedFileLists();
-            updateKPIs();
+        function renderFilesLists() {
+            renderSingleFileList('db-files-list', 'db-files-badge', state.dbFiles, 'db');
+            renderSingleFileList('payroll-files-list', 'payroll-files-badge', state.payrollFiles, 'payroll');
+        }
+
+        function renderSingleFileList(containerId, badgeId, files, role) {
+            const container = document.getElementById(containerId);
+            const badge = document.getElementById(badgeId);
+            badge.textContent = `${files.length} archivo(s)`;
+
+            if (!files.length) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = files.map(f => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs">
+                    <div class="min-w-0 pr-2">
+                        <p class="font-semibold truncate">${escapeHtml(f.name)}</p>
+                        <p class="text-[10px] text-slate-400">${f.rows.length} registros · ${(f.size / 1024).toFixed(1)} KB</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="previewFile('${f.id}', '${role}')" title="Vista previa" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-blue-500">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="removeFile('${f.id}', '${role}')" title="Eliminar" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-rose-500">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function previewFile(fileId, role) {
+            const list = role === 'db' ? state.dbFiles : state.payrollFiles;
+            const file = list.find(item => item.id === fileId);
+            if (!file) return;
+
+            document.getElementById('preview-title').textContent = file.name;
+            document.getElementById('preview-subtitle').textContent = `${file.rows.length} registro(s) · Mostrando hasta 50 filas`;
+
+            const cols = file.columns.length ? file.columns : Object.keys(file.rows[0] || {});
+            const sample = file.rows.slice(0, 50);
+
+            const bodyEl = document.getElementById('preview-body');
+            if (!sample.length) {
+                bodyEl.innerHTML = '<p class="text-slate-400">No hay filas para mostrar.</p>';
+            } else {
+                bodyEl.innerHTML = `
+                    <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-100 dark:bg-slate-800 text-[11px] uppercase">
+                                <tr>${cols.map(c => `<th class="py-2.5 px-3 font-bold whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}</tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                ${sample.map(row => `
+                                    <tr>${cols.map(c => `<td class="py-2 px-3 whitespace-nowrap">${escapeHtml(row[c] ?? '')}</td>`).join('')}</tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            toggleModal('preview-modal', true);
+        }
+
+        // ==========================================
+        // UNIFICACIÓN Y MOTOR DE CRUCE / FILTRADO
+        // ==========================================
+        function rebuildMasterAndPayroll() {
+            state.masterRecords = state.dbFiles.flatMap(f =>
+                f.rows.map(r => ({ ...r, _sourceFile: f.name }))
+            );
+            state.payrollRecords = state.payrollFiles.flatMap(f =>
+                f.rows.map(r => ({ ...r, _sourceFile: f.name }))
+            );
+        }
+
+        function refreshKeySelectors() {
+            const dbCols = new Set();
+            state.dbFiles.forEach(f => f.columns.forEach(c => dbCols.add(c)));
+
+            const payCols = new Set();
+            state.payrollFiles.forEach(f => f.columns.forEach(c => payCols.add(c)));
+
+            const dbSelect = document.getElementById('db-key-select');
+            const paySelect = document.getElementById('payroll-key-select');
+
+            const prevDb = dbSelect.value;
+            const prevPay = paySelect.value;
+
+            dbSelect.innerHTML = `<option value="__auto__">Auto-detectar Cédula / Nombre</option>` +
+                Array.from(dbCols).map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+
+            paySelect.innerHTML = `<option value="__auto__">Auto-detectar Cédula / Nombre</option>` +
+                Array.from(payCols).map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+
+            if (Array.from(dbCols).includes(prevDb)) dbSelect.value = prevDb;
+            if (Array.from(payCols).includes(prevPay)) paySelect.value = prevPay;
+        }
+
+        function normalizeCedula(val) {
+            return String(val || '').replace(/\D/g, '').trim();
+        }
+
+        function normalizeText(val, ignoreAccents = true) {
+            let s = String(val || '').toLowerCase().trim();
+            if (ignoreAccents) {
+                s = s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+            }
+            return s.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+
+        function stringSimilarity(a, b) {
+            if (!a || !b) return 0;
+            if (a === b) return 1;
+            const longer = a.length >= b.length ? a : b;
+            const shorter = a.length >= b.length ? b : a;
+            if (longer.length === 0) return 1;
+
+            // Similitud por tokens (útil cuando cambian el orden de nombres o apellidos)
+            const tokensA = new Set(a.split(' ').filter(Boolean));
+            const tokensB = new Set(b.split(' ').filter(Boolean));
+            if (tokensA.size > 0 && tokensB.size > 0) {
+                let common = 0;
+                tokensA.forEach(t => { if (tokensB.has(t)) common++; });
+                const tokenScore = (2 * common) / (tokensA.size + tokensB.size);
+                if (tokenScore >= 0.8) return tokenScore;
+            }
+
+            // Distancia de Levenshtein simplificada para cadenas moderadas
+            if (longer.length > 80) return 0;
+            const costs = [];
+            for (let i = 0; i <= shorter.length; i++) {
+                let lastValue = i;
+                for (let j = 0; j <= longer.length; j++) {
+                    if (i === 0) costs[j] = j;
+                    else if (j > 0) {
+                        let newValue = costs[j - 1];
+                        if (shorter.charAt(i - 1) !== longer.charAt(j - 1)) {
+                            newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                        }
+                        costs[j - 1] = lastValue;
+                        lastValue = newValue;
+                    }
+                }
+                if (i > 0) costs[longer.length] = lastValue;
+            }
+            const levScore = (longer.length - costs[longer.length]) / longer.length;
+            return levScore;
+        }
+
+        function findBestKeyField(row, explicitKey, kind = 'id') {
+            if (explicitKey && explicitKey !== '__auto__' && Object.prototype.hasOwnProperty.call(row, explicitKey)) {
+                return explicitKey;
+            }
+            const keys = Object.keys(row).filter(k => !k.startsWith('_'));
+            if (kind === 'id') {
+                return keys.find(k => /ced|dni|id|doc|identi|matricula|reg/i.test(k)) || null;
+            }
+            return keys.find(k => /nom|nombre|empleado|colaborador|servidor|persona/i.test(k)) || keys[0] || null;
+        }
+
+        function extractAmount(row) {
+            const keys = Object.keys(row).filter(k => !k.startsWith('_'));
+            const amountKey = keys.find(k => /sueldo|salario|neto|bruto|monto|pago|total|remuneracion/i.test(k));
+            if (!amountKey) return 0;
+            const cleaned = String(row[amountKey] || '0').replace(/[^0-9.-]/g, '');
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function runPayrollMatching() {
+            const filterMode = document.getElementById('filter-mode-select').value;
+            const dbKeyOpt = document.getElementById('db-key-select').value;
+            const payKeyOpt = document.getElementById('payroll-key-select').value;
+            const threshold = parseInt(document.getElementById('similarity-slider').value, 10) / 100;
+            const normId = document.getElementById('opt-normalize-id').checked;
+            const ignoreAccents = document.getElementById('opt-ignore-accents').checked;
+
+            // Pre-indexar BD Maestra por cédula y nombre normalizado
+            const dbByCedula = new Map();
+            const dbNormalizedList = [];
+
+            state.masterRecords.forEach(dbRow => {
+                const idCol = findBestKeyField(dbRow, dbKeyOpt, 'id');
+                const nameCol = findBestKeyField(dbRow, dbKeyOpt, 'name');
+                const rawId = idCol ? dbRow[idCol] : '';
+                const rawName = nameCol ? dbRow[nameCol] : '';
+
+                const cedKey = normId ? normalizeCedula(rawId) : String(rawId || '').trim().toLowerCase();
+                if (cedKey && cedKey.length >= 6) {
+                    if (!dbByCedula.has(cedKey)) dbByCedula.set(cedKey, dbRow);
+                }
+
+                const normName = normalizeText(rawName, ignoreAccents);
+                if (normName) {
+                    dbNormalizedList.push({ normName, row: dbRow });
+                }
+            });
+
+            const allEvaluated = [];
+            let matchedCount = 0;
+
+            state.payrollRecords.forEach((pRow, idx) => {
+                const pIdCol = findBestKeyField(pRow, payKeyOpt, 'id');
+                const pNameCol = findBestKeyField(pRow, payKeyOpt, 'name');
+
+                const rawId = pIdCol ? pRow[pIdCol] : '';
+                const rawName = pNameCol ? pRow[pNameCol] : '';
+                const cedKey = normId ? normalizeCedula(rawId) : String(rawId || '').trim().toLowerCase();
+                const normName = normalizeText(rawName, ignoreAccents);
+
+                let matchedDbRow = null;
+                let matchMethod = '';
+
+                if (cedKey && cedKey.length >= 6 && dbByCedula.has(cedKey)) {
+                    matchedDbRow = dbByCedula.get(cedKey);
+                    matchMethod = 'Cédula/ID';
+                } else if (normName) {
+                    let bestScore = 0;
+                    for (const candidate of dbNormalizedList) {
+                        const score = stringSimilarity(normName, candidate.normName);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            if (score >= threshold) {
+                                matchedDbRow = candidate.row;
+                                matchMethod = `Nombre (${Math.round(score * 100)}%)`;
+                            }
+                        }
+                    }
+                }
+
+                const isMatched = Boolean(matchedDbRow);
+                if (isMatched) matchedCount++;
+
+                const sueldoVal = extractAmount(pRow);
+
+                // Combinar campos de BD si hay coincidencia (sin pisar campos de nómina salvo que estén vacíos)
+                const mergedData = { ...pRow };
+                if (matchedDbRow) {
+                    Object.keys(matchedDbRow).forEach(k => {
+                        if (k.startsWith('_')) return;
+                        if (!mergedData[k] && matchedDbRow[k]) {
+                            mergedData[k] = matchedDbRow[k];
+                        }
+                    });
+                }
+
+                // Aplicar columnas personalizadas existentes
+                state.customColumns.forEach(colName => {
+                    if (!(colName in mergedData)) {
+                        mergedData[colName] = '';
+                    }
+                });
+
+                allEvaluated.push({
+                    _uid: `row_${idx}_${Date.now()}`,
+                    _matched: isMatched,
+                    _matchMethod: matchMethod,
+                    _sourceFile: pRow._sourceFile || 'Nómina',
+                    _cedula: rawId || (matchedDbRow ? (matchedDbRow[findBestKeyField(matchedDbRow, dbKeyOpt, 'id')] || '') : ''),
+                    _nombre: rawName || (matchedDbRow ? (matchedDbRow[findBestKeyField(matchedDbRow, dbKeyOpt, 'name')] || '') : ''),
+                    _sueldo: sueldoVal,
+                    _editedCells: {},
+                    data: mergedData
+                });
+            });
+
+            // Filtrar según modo seleccionado
+            if (filterMode === 'matches_only') {
+                state.matchedRows = allEvaluated.filter(r => r._matched);
+            } else if (filterMode === 'not_in_db') {
+                state.matchedRows = allEvaluated.filter(r => !r._matched);
+            } else {
+                state.matchedRows = allEvaluated;
+            }
+
+            updateKpis(matchedCount, state.payrollRecords.length - matchedCount);
             renderResultsTable();
-            showToast('Espacio de trabajo limpiado.', 'info');
+        }
+
+        function updateKpis(matchedCount = null, unmatchedCount = null) {
+            const dbTotal = state.masterRecords.length;
+            const payTotal = state.payrollRecords.length;
+
+            if (matchedCount === null || unmatchedCount === null) {
+                matchedCount = state.matchedRows.filter(r => r._matched).length;
+                unmatchedCount = Math.max(0, payTotal - matchedCount);
+            }
+
+            document.getElementById('kpi-db-total').textContent = dbTotal.toLocaleString();
+            document.getElementById('kpi-db-sub').textContent = `${state.dbFiles.length} archivo(s) maestro(s)`;
+
+            document.getElementById('kpi-payroll-total').textContent = payTotal.toLocaleString();
+            document.getElementById('kpi-payroll-sub').textContent = `${state.payrollFiles.length} nómina(s) cargada(s)`;
+
+            document.getElementById('kpi-matched-total').textContent = matchedCount.toLocaleString();
+            document.getElementById('kpi-unmatched-total').textContent = unmatchedCount.toLocaleString();
         }
 
         // ==========================================
-        // TABLA INTERACTIVA Y EDICIÓN EN TIEMPO REAL
+        // RENDERIZADO Y EDICIÓN EN VIVO DE TABLA
         // ==========================================
+        function getActiveTableColumns() {
+            const baseCols = ['Cédula / ID', 'Nombre Completo', 'Sueldo / Monto', 'Origen / Nómina'];
+            return [...baseCols, ...state.customColumns];
+        }
+
         function renderResultsTable() {
             const thead = document.getElementById('results-thead');
             const tbody = document.getElementById('results-tbody');
-            const query = normalizeValue(document.getElementById('table-search').value);
-            const statusFilter = document.getElementById('origin-filter').value;
+            const searchQuery = (document.getElementById('table-search')?.value || '').toLowerCase().trim();
+            const originFilter = document.getElementById('origin-filter')?.value || 'all';
 
-            if (state.results.length === 0) {
-                thead.innerHTML = `
-                    <tr>
-                        <th class="py-3.5 px-4">Estado</th>
-                        <th class="py-3.5 px-4">Origen / Nóminas</th>
-                        <th class="py-3.5 px-4">Similitud</th>
-                        <th class="py-3.5 px-4">Datos Unificados</th>
-                        <th class="py-3.5 px-4 text-right">Acción</th>
-                    </tr>`;
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="py-14 px-4 text-center text-slate-400">
-                            <div class="flex flex-col items-center justify-center">
-                                <i data-lucide="file-search" class="w-10 h-10 mb-2 opacity-40"></i>
-                                <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">No hay registros para mostrar con los filtros actuales</p>
-                                <p class="text-xs mt-1">Carga tu Base de Datos Maestra y tus Nóminas, o prueba con el botón <strong>"Cargar Datos de Ejemplo"</strong>.</p>
-                            </div>
-                        </td>
-                    </tr>`;
-                document.getElementById('table-footer-count').textContent = 'Mostrando 0 registros';
-                lucide.createIcons({ root: tbody });
-                return;
-            }
-
-            const cols = state.headers;
+            const extraCols = state.customColumns;
             thead.innerHTML = `
                 <tr>
-                    <th class="py-3.5 px-4 whitespace-nowrap">Estado</th>
-                    <th class="py-3.5 px-4 whitespace-nowrap">Origen / Nóminas</th>
-                    <th class="py-3.5 px-4 whitespace-nowrap">Similitud</th>
-                    ${cols.map(c => `<th class="py-3.5 px-4 whitespace-nowrap">${c}</th>`).join('')}
-                    <th class="py-3.5 px-4 text-right whitespace-nowrap">Eliminar</th>
-                </tr>`;
+                    <th class="py-3.5 px-4 font-bold">Estado Cruce</th>
+                    <th class="py-3.5 px-4 font-bold">Cédula / ID</th>
+                    <th class="py-3.5 px-4 font-bold">Nombre Completo</th>
+                    <th class="py-3.5 px-4 font-bold">Sueldo / Monto</th>
+                    <th class="py-3.5 px-4 font-bold">Origen / Nómina</th>
+                    ${extraCols.map(col => `<th class="py-3.5 px-4 font-bold text-emerald-600 dark:text-emerald-400">${escapeHtml(col)}</th>`).join('')}
+                    <th class="py-3.5 px-4 font-bold text-right">Acciones</th>
+                </tr>
+            `;
 
-            const filtered = state.results.filter(rec => {
-                if (statusFilter !== 'all' && rec.status !== statusFilter) return false;
-                if (query) {
-                    const blob = normalizeValue(Object.values(rec.data).join(' ') + ' ' + rec.originLabel);
-                    if (!blob.includes(query)) return false;
-                }
-                return true;
+            const filtered = state.matchedRows.filter(row => {
+                if (originFilter === 'matched' && !row._matched) return false;
+                if (originFilter === 'unmatched' && row._matched) return false;
+                if (!searchQuery) return true;
+                const haystack = [
+                    row._cedula,
+                    row._nombre,
+                    row._sourceFile,
+                    String(row._sueldo),
+                    ...extraCols.map(c => row.data?.[c] || '')
+                ].join(' ').toLowerCase();
+                return haystack.includes(searchQuery);
             });
 
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${4 + cols.length}" class="py-8 px-4 text-center text-slate-400 text-xs">Ningún registro coincide con tu búsqueda.</td></tr>`;
-                document.getElementById('table-footer-count').textContent = 'Mostrando 0 registros';
+            const totalColspan = 6 + extraCols.length;
+            document.getElementById('visible-rows-count').textContent = filtered.length.toLocaleString();
+
+            // Calcular suma de sueldos visibles
+            const totalMonto = filtered.reduce((acc, r) => acc + (parseFloat(r._sueldo) || 0), 0);
+            const totalsSummary = document.getElementById('totals-summary');
+            totalsSummary.innerHTML = `
+                <span>Mostrando <strong id="visible-rows-count">${filtered.length.toLocaleString()}</strong> registro(s)</span>
+                <span>Suma visible: <strong class="text-emerald-600 dark:text-emerald-400">$${totalMonto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
+            `;
+
+            if (!filtered.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${totalColspan}" class="py-10 px-6 text-center text-slate-400">
+                            No hay registros que coincidan con el filtro actual.
+                        </td>
+                    </tr>
+                `;
+                if (window.lucide) lucide.createIcons();
                 return;
             }
 
-            tbody.innerHTML = filtered.map(rec => {
-                const badge = {
-                    matched: `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Coincide BD</span>`,
-                    payroll_only: `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-500"><i data-lucide="file-text" class="w-3 h-3"></i> Solo Nómina</span>`,
-                    db_only: `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-400"><i data-lucide="database" class="w-3 h-3"></i> Solo BD</span>`,
-                    manual: `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-400"><i data-lucide="plus-circle" class="w-3 h-3"></i> Manual</span>`
-                }[rec.status] || '';
+            tbody.innerHTML = filtered.map(row => {
+                const statusBadge = row._matched
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" title="${escapeAttr(row._matchMethod)}">✓ Coincide</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">! Sin match</span>`;
 
-                const simPill = rec.similarity === 100
-                    ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/10 text-emerald-500">100% Exacto</span>`
-                    : rec.similarity > 0
-                        ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/10 text-blue-400">${rec.similarity}% Difuso</span>`
-                        : `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-500/10 text-slate-400">Sin Match</span>`;
+                const cedEdited = row._editedCells?.cedula ? 'cell-edited' : '';
+                const nomEdited = row._editedCells?.nombre ? 'cell-edited' : '';
+                const sueEdited = row._editedCells?.sueldo ? 'cell-edited' : '';
 
-                const cellsHtml = cols.map(col => {
-                    const val = rec.data[col] || '';
-                    const editedCls = rec._editedCols && rec._editedCols.has(col) ? 'cell-edited' : '';
+                const extraCellsHtml = extraCols.map(col => {
+                    const val = row.data?.[col] ?? '';
+                    const isEd = row._editedCells?.[col] ? 'cell-edited' : '';
                     return `
-                        <td class="py-2 px-3 whitespace-nowrap">
-                            <div contenteditable="true"
-                                 onblur="handleCellEdit('${rec.id}', '${col.replace(/'/g, "\\'")}', this)"
-                                 class="min-w-[105px] px-2.5 py-1.5 rounded-lg border border-transparent hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 focus:border-blue-500 focus:bg-blue-500/5 focus:outline-none transition ${editedCls} ${!val ? 'text-slate-400 italic' : 'font-medium'}">
-                                ${val || '—'}
-                            </div>
-                        </td>`;
+                        <td contenteditable="true"
+                            onblur="handleCellEdit('${row._uid}', '${escapeAttr(col)}', this.innerText, 'custom')"
+                            class="py-3 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${isEd}">
+                            ${escapeHtml(val)}
+                        </td>
+                    `;
                 }).join('');
 
                 return `
-                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition">
-                        <td class="py-2.5 px-4 whitespace-nowrap">${badge}</td>
-                        <td class="py-2.5 px-4 whitespace-nowrap">
-                            <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] text-slate-600 dark:text-slate-300 max-w-[230px] truncate" title="${rec.originLabel}">${rec.originLabel}</span>
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                        <td class="py-3 px-4 whitespace-nowrap">${statusBadge}</td>
+                        <td contenteditable="true"
+                            onblur="handleCellEdit('${row._uid}', '_cedula', this.innerText, 'cedula')"
+                            class="py-3 px-4 font-mono rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${cedEdited}">
+                            ${escapeHtml(row._cedula)}
                         </td>
-                        <td class="py-2.5 px-4 whitespace-nowrap">${simPill}</td>
-                        ${cellsHtml}
-                        <td class="py-2.5 px-4 text-right whitespace-nowrap">
-                            <button onclick="deleteResultRow('${rec.id}')" title="Eliminar fila" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
+                        <td contenteditable="true"
+                            onblur="handleCellEdit('${row._uid}', '_nombre', this.innerText, 'nombre')"
+                            class="py-3 px-4 font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${nomEdited}">
+                            ${escapeHtml(row._nombre)}
+                        </td>
+                        <td contenteditable="true"
+                            onblur="handleCellEdit('${row._uid}', '_sueldo', this.innerText, 'sueldo')"
+                            class="py-3 px-4 font-semibold text-emerald-600 dark:text-emerald-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${sueEdited}">
+                            ${Number(row._sueldo || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </td>
+                        <td class="py-3 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">${escapeHtml(row._sourceFile)}</td>
+                        ${extraCellsHtml}
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                            <button onclick="deleteResultRow('${row._uid}')" title="Eliminar fila" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </td>
-                    </tr>`;
+                    </tr>
+                `;
             }).join('');
 
-            document.getElementById('table-footer-count').textContent = `Mostrando ${filtered.length} de ${state.results.length} registros listos para Excel`;
-            lucide.createIcons({ root: tbody });
+            if (window.lucide) lucide.createIcons();
         }
 
-        function handleCellEdit(recordId, colName, el) {
-            const rec = state.results.find(r => r.id === recordId);
-            if (!rec) return;
+        function handleCellEdit(uid, field, rawText, kind) {
+            const row = state.matchedRows.find(r => r._uid === uid);
+            if (!row) return;
+            const cleaned = String(rawText || '').trim();
 
-            const rawText = el.innerText.trim();
-            const newValue = rawText === '—' ? '' : rawText;
-            const oldValue = rec.data[colName] || '';
-
-            if (newValue !== oldValue) {
-                rec.data[colName] = newValue;
-                if (!rec._editedCols) rec._editedCols = new Set();
-                rec._editedCols.add(colName);
-                state.editedRecordIds.add(recordId);
-                el.classList.add('cell-edited');
-                el.classList.remove('text-slate-400', 'italic');
-                if (!newValue) {
-                    el.innerText = '—';
-                    el.classList.add('text-slate-400', 'italic');
+            if (kind === 'sueldo') {
+                const num = parseFloat(cleaned.replace(/[^0-9.-]/g, ''));
+                const finalNum = isNaN(num) ? 0 : num;
+                if (row._sueldo !== finalNum) {
+                    row._sueldo = finalNum;
+                    row._editedCells.sueldo = true;
+                    renderResultsTable();
+                }
+            } else if (kind === 'cedula') {
+                if (row._cedula !== cleaned) {
+                    row._cedula = cleaned;
+                    row._editedCells.cedula = true;
+                }
+            } else if (kind === 'nombre') {
+                if (row._nombre !== cleaned) {
+                    row._nombre = cleaned;
+                    row._editedCells.nombre = true;
+                }
+            } else if (kind === 'custom') {
+                if (row.data[field] !== cleaned) {
+                    row.data[field] = cleaned;
+                    row._editedCells[field] = true;
                 }
             }
         }
 
-        function addManualRow() {
-            if (state.headers.length === 0) {
-                state.headers = ['Nombre', 'Cédula / ID', 'Empresa / Nómina', 'Departamento / Ubicación', 'Cargo', 'Salario / Aporte'];
-            }
-            const newData = {};
-            state.headers.forEach(h => { newData[h] = ''; });
-            const newId = `manual_${Date.now()}`;
-            state.results.unshift({
-                id: newId,
-                status: 'manual',
-                originLabel: 'Agregado Manualmente',
-                similarity: 100,
-                data: newData
-            });
-            state.editedRecordIds.add(newId);
+        function deleteResultRow(uid) {
+            state.matchedRows = state.matchedRows.filter(r => r._uid !== uid);
             renderResultsTable();
-            showToast('Nueva fila agregada arriba. Haz clic en sus celdas para editar.', 'success');
+            showToast('Fila eliminada de la tabla.', 'info');
+        }
+
+        function addManualRow() {
+            const newRow = {
+                _uid: `manual_${Date.now()}`,
+                _matched: true,
+                _matchMethod: 'Manual',
+                _sourceFile: 'Agregado manual',
+                _cedula: '',
+                _nombre: 'Nuevo Registro',
+                _sueldo: 0,
+                _editedCells: { nombre: true },
+                data: {}
+            };
+            state.customColumns.forEach(c => { newRow.data[c] = ''; });
+            state.matchedRows.unshift(newRow);
+            renderResultsTable();
+            showToast('Nueva fila agregada al inicio de la tabla.', 'success');
         }
 
         function openAddColumnModal() {
@@ -1284,98 +1324,160 @@
 
         function confirmAddColumn() {
             const colName = document.getElementById('new-column-name').value.trim();
-            const defaultVal = document.getElementById('new-column-default').value.trim();
+            const defVal = document.getElementById('new-column-default').value.trim();
             if (!colName) {
                 showToast('Escribe un nombre para la columna.', 'warning');
                 return;
             }
-            if (!state.headers.includes(colName)) {
-                state.headers.push(colName);
+            if (!state.customColumns.includes(colName)) {
+                state.customColumns.push(colName);
             }
-            state.results.forEach(rec => {
-                rec.data[colName] = defaultVal;
-                if (defaultVal) {
-                    if (!rec._editedCols) rec._editedCols = new Set();
-                    rec._editedCols.add(colName);
-                    state.editedRecordIds.add(rec.id);
+            state.matchedRows.forEach(r => {
+                if (!r.data) r.data = {};
+                if (!(colName in r.data) || r.data[colName] === '') {
+                    r.data[colName] = defVal;
                 }
             });
             toggleModal('column-modal', false);
             renderResultsTable();
-            showToast(`Columna "${colName}" agregada a la tabla.`, 'success');
-        }
-
-        function deleteResultRow(recordId) {
-            state.results = state.results.filter(r => r.id !== recordId);
-            state.editedRecordIds.delete(recordId);
-            renderResultsTable();
-            showToast('Fila eliminada de la vista previa.', 'info');
+            showToast(`Columna "${colName}" agregada.`, 'success');
         }
 
         // ==========================================
-        // EXPORTACIÓN A EXCEL (.XLSX) 100% LIBRE Y EDITABLE
+        // ESTANDARIZACIÓN (LOCAL O GEMINI AI)
         // ==========================================
-        function exportEditableExcel() {
-            if (state.results.length === 0) {
-                showToast('No hay registros en la tabla para exportar.', 'warning');
+        async function runGeminiSmartEnhance() {
+            if (!state.matchedRows.length) {
+                showToast('No hay registros en la tabla para estandarizar.', 'warning');
                 return;
             }
 
-            const exportData = state.results.map(rec => {
-                const statusLabel = {
-                    matched: 'Coincide con BD',
-                    payroll_only: 'Solo en Nómina',
-                    db_only: 'Solo en BD',
-                    manual: 'Agregado Manual'
-                }[rec.status] || 'Consolidado';
+            const btn = document.getElementById('ai-clean-btn');
+            btn.disabled = true;
 
-                const row = {
-                    'Estado_Validacion': statusLabel,
-                    'Origen_Nominas': rec.originLabel
-                };
-
-                state.headers.forEach(h => {
-                    const val = rec.data[h] || '';
-                    // Preservar cédulas con ceros a la izquierda como texto y montos puros como números editables
-                    const numericClean = val.replace(/[$,\s]/g, '');
-                    if (val !== '' && !isNaN(numericClean) && !/^0\d+/.test(numericClean)) {
-                        row[h] = Number(numericClean);
-                    } else {
-                        row[h] = val;
+            if (!state.geminiApiKey) {
+                // Limpieza local inteligente (Title Case en nombres, formato de cédula RD)
+                state.matchedRows.forEach(row => {
+                    if (row._nombre) {
+                        row._nombre = row._nombre
+                            .toLowerCase()
+                            .replace(/\s+/g, ' ')
+                            .trim()
+                            .replace(/ \w+/g, w => w.charAt(0).toUpperCase() + w.slice(1));
+                        row._editedCells.nombre = true;
+                    }
+                    const digits = normalizeCedula(row._cedula);
+                    if (digits.length === 11) {
+                        row._cedula = `${digits.slice(0, 3)}-${digits.slice(3, 10)}-${digits.slice(10)}`;
+                        row._editedCells.cedula = true;
                     }
                 });
-                return row;
-            });
+                renderResultsTable();
+                btn.disabled = false;
+                showToast('Nombres y cédulas estandarizados localmente.', 'success');
+                return;
+            }
 
-            const worksheet = XLSX.utils.json_to_sheet(exportData);
-
-            // Autoajustar ancho de columnas para Excel / Google Sheets
-            const allKeys = Object.keys(exportData[0]);
-            worksheet['!cols'] = allKeys.map(key => {
-                let maxLen = key.length + 4;
-                exportData.forEach(r => {
-                    const cellLen = String(r[key] || '').length + 3;
-                    if (cellLen > maxLen) maxLen = cellLen;
-                });
-                return { wch: Math.min(maxLen, 45) };
-            });
-
-            // Garantizar cero banderas de protección para edición libre
-            delete worksheet['!protect'];
-
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, 'Nominas_Filtradas');
-
-            const dateStr = new Date().toISOString().slice(0, 10);
-            XLSX.writeFile(workbook, `JMACF_Nominas_Filtradas_${dateStr}.xlsx`);
-            showToast('¡Archivo Excel (.xlsx) descargado 100% desbloqueado y editable!', 'success');
+            try {
+                showToast('Estandarizando nombres con Gemini AI...', 'info');
+                const sample = state.matchedRows.slice(0, 40).map((r, i) => ({ index: i, nombre: r._nombre }));
+                const resp = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [{
+                                    text: `Estandariza estos nombres propios en español (Title Case limpio, sin espacios dobles ni abreviaturas rotas) y devuélveme ÚNICAMENTE un JSON array con objetos { "index": number, "nombre": string }: ${JSON.stringify(sample)}`
+                                }]
+                            }],
+                            generationConfig: { responseMimeType: 'application/json' }
+                        })
+                    }
+                );
+                const json = await resp.json();
+                const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+                const parsed = JSON.parse(rawText);
+                if (Array.isArray(parsed)) {
+                    parsed.forEach(item => {
+                        if (typeof item.index === 'number' && state.matchedRows[item.index] && item.nombre) {
+                            state.matchedRows[item.index]._nombre = String(item.nombre).trim();
+                            state.matchedRows[item.index]._editedCells.nombre = true;
+                        }
+                    });
+                    renderResultsTable();
+                    showToast('Nombres estandarizados con Gemini AI.', 'success');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Error al conectar con Gemini AI; se aplicó limpieza local.', 'warning');
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         // ==========================================
-        // DESCARGA DIRECTA DE INDEX.HTML PARA GITHUB PAGES
+        // EXPORTACIÓN A EXCEL (.XLSX) EDITABLE Y HTML
         // ==========================================
-        function downloadStandaloneHtml() {
+        function exportEditableExcel() {
+            if (!state.matchedRows.length) {
+                showToast('No hay filas en la tabla para exportar.', 'warning');
+                return;
+            }
+            if (!window.XLSX) {
+                showToast('Librería SheetJS no disponible.', 'error');
+                return;
+            }
+
+            const exportData = state.matchedRows.map(r => {
+                const obj = {
+                    'Estado Cruce': r._matched ? 'Coincide con BD' : 'No encontrado en BD',
+                    'Cédula / ID': r._cedula,
+                    'Nombre Completo': r._nombre,
+                    'Sueldo / Monto': Number(r._sueldo || 0),
+                    'Origen / Nómina': r._sourceFile
+                };
+                state.customColumns.forEach(col => {
+                    obj[col] = r.data?.[col] ?? '';
+                });
+                return obj;
+            });
+
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Nominas_Filtradas');
+
+            const timestamp = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `Nominas_Filtradas_JMACF_${timestamp}.xlsx`);
+            showToast('Excel .XLSX descargado correctamente.', 'success');
+        }
+
+        async function copySourceCodeToClipboard() {
             const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(fullHtml);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = fullHtml;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                showToast('Código HTML completo copiado al portapapeles.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo copiar automáticamente; usa Descargar Código HTML.', 'warning');
+            }
+        }
+
+        function downloadStandaloneHtml() {
+            const fullHtml = '<!DOCTYPE html>
+' + document.documentElement.outerHTML;
             const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1385,136 +1487,75 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('Archivo index.html descargado listo para subir a GitHub Pages.', 'success');
+            showToast('Archivo index.html descargado para GitHub Pages.', 'success');
         }
 
         // ==========================================
-        // ESTANDARIZACIÓN CON GEMINI AI (OPCIONAL)
-        // ==========================================
-        async function runGeminiSmartEnhance() {
-            if (state.results.length === 0) {
-                showToast('Carga datos primero antes de estandarizar.', 'warning');
-                return;
-            }
-
-            if (!state.geminiApiKey) {
-                state.results.forEach(rec => {
-                    ['Nombre', 'Cargo', 'Departamento / Ubicación'].forEach(field => {
-                        if (rec.data[field]) {
-                            rec.data[field] = rec.data[field]
-                                .split(' ')
-                                .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-                                .join(' ');
-                            if (!rec._editedCols) rec._editedCols = new Set();
-                            rec._editedCols.add(field);
-                            state.editedRecordIds.add(rec.id);
-                        }
-                    });
-                });
-                renderResultsTable();
-                showToast('Capitalización estandarizada localmente. Configura tu API Key de Gemini para limpieza avanzada.', 'info');
-                return;
-            }
-
-            const btn = document.getElementById('ai-clean-btn');
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Procesando IA...`;
-            lucide.createIcons({ root: btn });
-
-            try {
-                const payload = state.results.map(r => ({ id: r.id, data: r.data }));
-                const prompt = `Eres un especialista en Recursos Humanos y Nóminas. Corrige errores ortográficos, estandariza nombres propios, cargos y departamentos en este JSON sin borrar campos ni alterar cédulas o montos. Devuelve SOLO el JSON array actualizado:\n${JSON.stringify(payload)}`;
-
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${state.geminiApiKey}`;
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }] }],
-                        generationConfig: { responseMimeType: "application/json" }
-                    })
-                });
-
-                const json = await res.json();
-                const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (text) {
-                    const updated = JSON.parse(text);
-                    updated.forEach(item => {
-                        const target = state.results.find(r => r.id === item.id);
-                        if (target && item.data) {
-                            target.data = { ...target.data, ...item.data };
-                            state.editedRecordIds.add(target.id);
-                        }
-                    });
-                    renderResultsTable();
-                    showToast('¡Registros pulidos y estandarizados con Gemini AI!', 'success');
-                }
-            } catch (err) {
-                console.error(err);
-                showToast('Error al conectar con Gemini AI. Verifica tu API Key.', 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Estandarizar con IA`;
-                lucide.createIcons({ root: btn });
-            }
-        }
-
-        // ==========================================
-        // DATOS DE EJEMPLO (BD MAESTRA + 3 NÓMINAS EXCEL Y PDF)
+        // DATOS DE EJEMPLO Y LIMPIEZA
         // ==========================================
         function loadPayrollDemoData() {
-            state.dbFiles = [
-                {
-                    id: 'demo_db_maestra',
-                    name: 'Base_Datos_Maestra_Cartera.xlsx',
-                    type: 'excel',
-                    headers: ['Nombre', 'Cédula / ID', 'Estado_Cartera'],
-                    rows: [
-                        { 'Nombre': 'perensejo', 'Cédula / ID': '0000', 'Estado_Cartera': 'Activo en Base Maestra' },
-                        { 'Nombre': 'Carlos Alberto Mendoza', 'Cédula / ID': '001-1245789-3', 'Estado_Cartera': 'Activo en Base Maestra' },
-                        { 'Nombre': 'Ana María Pérez', 'Cédula / ID': '001-9876543-1', 'Estado_Cartera': 'Activo en Base Maestra' },
-                        { 'Nombre': 'Roberto Castillo', 'Cédula / ID': '402-2233445-9', 'Estado_Cartera': 'Activo en Base Maestra' }
-                    ]
-                }
-            ];
+            state.dbFiles = [{
+                id: 'demo_db',
+                name: 'Base_Maestra_Ejemplo.xlsx',
+                size: 4096,
+                columns: ['Cedula', 'Nombre', 'Departamento'],
+                rows: [
+                    { Cedula: '001-1122334-5', Nombre: 'JUAN CARLOS PEREZ GOMEZ', Departamento: 'Operaciones' },
+                    { Cedula: '001-9988776-1', Nombre: 'MARIA ELENA RODRIGUEZ', Departamento: 'Finanzas' },
+                    { Cedula: '402-2233445-9', Nombre: 'CARLOS ANDRES MEJIA', Departamento: 'TI' },
+                    { Cedula: '001-5566778-2', Nombre: 'ANA LUCIA SANTOS DIAZ', Departamento: 'Recursos Humanos' }
+                ]
+            }];
 
-            state.payrollFiles = [
-                {
-                    id: 'demo_nomina_1',
-                    name: 'Nomina_1_Empresa_Dubai.xlsx',
-                    type: 'excel',
-                    headers: ['Nombre', 'Cédula / ID', 'Empresa / Nómina', 'Departamento / Ubicación'],
-                    rows: [
-                        { 'Nombre': 'peresejo', 'Cédula / ID': '000', 'Empresa / Nómina': 'Consorcio Dubai', 'Departamento / Ubicación': 'h. Dubai' },
-                        { 'Nombre': 'Carlos Mendoza', 'Cédula / ID': '00112457893', 'Empresa / Nómina': 'Consorcio Dubai', 'Departamento / Ubicación': 'Finanzas' }
-                    ]
-                },
-                {
-                    id: 'demo_nomina_2',
-                    name: 'Nomina_2_Operaciones_Detalle.xlsx',
-                    type: 'excel',
-                    headers: ['Nombre', 'Cédula / ID', 'Departamento / Ubicación', 'Cargo', 'Salario / Aporte'],
-                    rows: [
-                        { 'Nombre': 'perensejo', 'Cédula / ID': '000', 'Departamento / Ubicación': 'h. Dubai - Operaciones', 'Cargo': 'Supervisor', 'Salario / Aporte': '45000' },
-                        { 'Nombre': 'Empleado Externo No En BD', 'Cédula / ID': '001-5555555-5', 'Departamento / Ubicación': 'Almacén', 'Cargo': 'Auxiliar', 'Salario / Aporte': '28000' }
-                    ]
-                },
-                {
-                    id: 'demo_nomina_3_pdf',
-                    name: 'Nomina_3_Complementaria.pdf',
-                    type: 'pdf',
-                    headers: ['Nombre', 'Cédula / ID', 'Empresa / Nómina', 'Departamento / Ubicación', 'Cargo', 'Salario / Aporte'],
-                    rows: [
-                        { 'Nombre': 'Ana Pérez', 'Cédula / ID': '001-9876543-1', 'Empresa / Nómina': 'Servicios del Caribe', 'Departamento / Ubicación': 'Recursos Humanos', 'Cargo': 'Coordinadora', 'Salario / Aporte': '55000' },
-                        { 'Nombre': 'Luis Fernando Gómez', 'Cédula / ID': '001-3344556-7', 'Empresa / Nómina': 'Servicios del Caribe', 'Departamento / Ubicación': 'Ventas', 'Cargo': 'Ejecutivo', 'Salario / Aporte': '38000' }
-                    ]
-                }
-            ];
+            state.payrollFiles = [{
+                id: 'demo_pay_1',
+                name: 'Nomina_Quincena_01.xlsx',
+                size: 2048,
+                columns: ['Cedula', 'Nombre', 'Sueldo'],
+                rows: [
+                    { Cedula: '00111223345', Nombre: 'Juan Carlos Perez Gomez', Sueldo: '45000' },
+                    { Cedula: '001-9988776-1', Nombre: 'Maria E. Rodriguez', Sueldo: '62000' },
+                    { Cedula: '001-0001112-3', Nombre: 'PEDRO JOSE CASTILLO', Sueldo: '38500' }
+                ]
+            }];
 
+            rebuildMasterAndPayroll();
             refreshKeySelectors();
-            renderUploadedFileLists();
             runPayrollMatching();
-            showToast('Ejemplo cargado: Base Maestra + 3 Nóminas (Excel y PDF) cruzadas con éxito.', 'success');
+            renderFilesLists();
+            showToast('Datos de ejemplo cargados y cruzados.', 'success');
+        }
+
+        function clearAllData() {
+            state.dbFiles = [];
+            state.payrollFiles = [];
+            state.masterRecords = [];
+            state.payrollRecords = [];
+            state.matchedRows = [];
+            state.customColumns = [];
+            document.getElementById('table-search').value = '';
+            document.getElementById('origin-filter').value = 'all';
+            refreshKeySelectors();
+            renderFilesLists();
+            updateKpis(0, 0);
+            renderResultsTable();
+            showToast('Todos los datos han sido limpiados.', 'info');
+        }
+
+        // ==========================================
+        // UTILIDADES DE ESCAPE
+        // ==========================================
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str).replace(/`/g, '&#96;');
         }
     </script>
 </body>
