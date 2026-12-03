@@ -90,37 +90,6 @@
     <!-- Notificaciones Toast flotantes -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Modal para Agregar Nueva Columna Personalizada -->
-    <div id="column-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="p-2 rounded-xl bg-emerald-500/10 text-emerald-500">
-                        <i data-lucide="columns-3" class="w-5 h-5"></i>
-                    </div>
-                    <h3 class="text-base font-bold">Agregar Columna al Excel Final</h3>
-                </div>
-                <button onclick="toggleModal('column-modal', false)" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Nombre de la Nueva Columna</label>
-                    <input type="text" id="new-column-name" placeholder="Ej. Observaciones, Estatus, Comisión..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Valor Inicial por Defecto (Opcional)</label>
-                    <input type="text" id="new-column-default" placeholder="Ej. Verificado, Pendiente o dejar vacío" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button onclick="toggleModal('column-modal', false)" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">Cancelar</button>
-                    <button onclick="confirmAddColumn()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Crear Columna</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Modal de Vista Previa de Archivo Individual -->
     <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-5xl w-full max-h-[85vh] flex flex-col shadow-2xl">
@@ -400,7 +369,7 @@
                     <div>
                         <h3 class="text-base font-bold flex items-center gap-2">
                             <i data-lucide="table-properties" class="w-5 h-5 text-emerald-500"></i>
-                            Tabla Consolidada y Filtrada (100% Editable)
+                            Tabla Consolidada y Filtrada (Solo lectura)
                         </h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                             Los resultados se muestran solo para consulta. Descarga el Excel para corregir, completar o modificar los datos.
@@ -469,7 +438,7 @@
             payrollFiles: [],   // { id, name, size, rows, columns }
             masterRecords: [],  // Registros unificados de BD Maestra
             payrollRecords: [], // Registros unificados de Nóminas
-            matchedRows: [],    // Filas resultantes del cruce/filtrado (editables)
+            matchedRows: [],    // Filas resultantes del cruce/filtrado (solo lectura)
             customColumns: [],  // Columnas agregadas manualmente por el usuario
             pdfCancelRequested: false
         };
