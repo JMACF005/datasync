@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JMACF DataSync AI | Plataforma de conciliación</title>
+    <title>JMACF DataSync | Plataforma de conciliación</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -90,76 +90,6 @@
     <!-- Notificaciones Toast flotantes -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Modal de Configuración Gemini AI -->
-    <div id="ai-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-3">
-                    <div class="p-2.5 rounded-xl bg-blue-500/10 text-blue-500">
-                        <i data-lucide="sparkles" class="w-6 h-6"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-bold">Asistente Inteligente Gemini AI</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Estandarización de nombres, cargos y conflictos entre nóminas</p>
-                    </div>
-                </div>
-                <button onclick="toggleModal('ai-modal', false)" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            
-            <div class="space-y-4 text-sm">
-                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
-                    El motor local filtra tus nóminas contra tu Base de Datos Maestra sin necesidad de internet. Si conectas una API Key gratuita de Google AI Studio, <strong>Gemini AI</strong> estandarizará nombres propios, limpiará abreviaturas y resolverá conflictos entre múltiples nóminas antes de exportar tu Excel:
-                </p>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Google Gemini API Key (Opcional)</label>
-                    <input type="password" id="gemini-api-key" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-                    <p class="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1">
-                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i>
-                        Privacidad total: tu clave solo se guarda en la memoria temporal de esta pestaña.
-                    </p>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button onclick="saveApiKey()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition flex items-center gap-2">
-                        <i data-lucide="check" class="w-4 h-4"></i> Guardar Configuración
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal para Agregar Nueva Columna Personalizada -->
-    <div id="column-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="p-2 rounded-xl bg-emerald-500/10 text-emerald-500">
-                        <i data-lucide="columns-3" class="w-5 h-5"></i>
-                    </div>
-                    <h3 class="text-base font-bold">Agregar Columna al Excel Final</h3>
-                </div>
-                <button onclick="toggleModal('column-modal', false)" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Nombre de la Nueva Columna</label>
-                    <input type="text" id="new-column-name" placeholder="Ej. Observaciones, Estatus, Comisión..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Valor Inicial por Defecto (Opcional)</label>
-                    <input type="text" id="new-column-default" placeholder="Ej. Verificado, Pendiente o dejar vacío" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button onclick="toggleModal('column-modal', false)" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">Cancelar</button>
-                    <button onclick="confirmAddColumn()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Crear Columna</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Modal de Vista Previa de Archivo Individual -->
     <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-5xl w-full max-h-[85vh] flex flex-col shadow-2xl">
@@ -221,7 +151,7 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-1.5">
-                            <span class="font-bold text-base tracking-tight">JMACF DataSync AI</span>
+                            <span class="font-bold text-base tracking-tight">JMACF DataSync</span>
                         </div>
                         <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">PLATAFORMA DE CONCILIACIÓN · v2.2</p>
                     </div>
@@ -313,21 +243,13 @@
                     Centro de conciliación de nóminas
                 </h1>
                 <p class="text-xs text-slate-500 dark:text-slate-400">
-                    Gestión y validación de archivos frente a una base maestra. Consolida registros, revisa coincidencias y genera reportes editables.
+                    Gestión y validación de archivos frente a una base maestra. Consolida registros, revisa coincidencias y descarga el resultado en Excel para editarlo fuera de la página.
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <span id="ai-status-badge" class="text-[11px] font-semibold text-slate-500 px-2">Motor local</span>
-                <button onclick="toggleModal('ai-modal', true)" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5">
-                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i> Configuración IA
-                </button>
                 <button onclick="clearAllData()" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     Limpiar
-                </button>
-                <button id="ai-clean-btn" onclick="runGeminiSmartEnhance()" class="px-3.5 py-2 rounded-xl bg-blue-600/10 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-semibold transition flex items-center gap-1.5">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                    Estandarizar con IA
                 </button>
                 <button onclick="exportEditableExcel()" class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
@@ -440,32 +362,23 @@
 
             </section>
 
-            <!-- TABLA DE RESULTADOS INTERACTIVA Y 100% EDITABLE -->
+            <!-- TABLA DE RESULTADOS DE SOLO LECTURA -->
             <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
-                <!-- Barra de Herramientas y Edición -->
+                <!-- Búsqueda y filtros de consulta -->
                 <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                     <div>
                         <h3 class="text-base font-bold flex items-center gap-2">
                             <i data-lucide="table-properties" class="w-5 h-5 text-emerald-500"></i>
-                            Tabla Consolidada y Filtrada (100% Editable)
+                            Tabla Consolidada y Filtrada (Solo lectura)
                         </h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            Haz clic sobre <strong>cualquier celda</strong> para editarla libremente, agrega filas o columnas personalizadas y exporta un <strong>.XLSX</strong> desbloqueado.
+                            Los resultados se muestran solo para consulta. Descarga el Excel para corregir, completar o modificar los datos.
                         </p>
                     </div>
 
-                    <!-- Controles de Edición + Buscador + Filtros -->
+                    <!-- Buscador y filtros -->
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="addManualRow()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-semibold transition flex items-center gap-1.5">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            + Agregar Fila
-                        </button>
-                        <button onclick="openAddColumnModal()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-600 hover:text-white text-xs font-semibold transition flex items-center gap-1.5">
-                            <i data-lucide="columns-3" class="w-3.5 h-3.5"></i>
-                            + Agregar Columna
-                        </button>
-
-                        <div class="relative flex-1 sm:flex-initial">
+<div class="relative flex-1 sm:flex-initial">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                             <input type="text" id="table-search" oninput="renderResultsTable()" placeholder="Buscar cédula, nombre, empresa..." class="w-full sm:w-56 pl-9 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 text-xs focus:outline-none transition">
                         </div>
@@ -483,7 +396,7 @@
                     <div id="totals-summary" class="flex flex-wrap items-center gap-4">
                         <span>Mostrando <strong id="visible-rows-count">0</strong> registro(s)</span>
                     </div>
-                    <span class="text-[11px] text-slate-400">Tip: Presiona Enter o sal de la celda para guardar cambios.</span>
+                    <span class="text-[11px] text-slate-400">La tabla es de solo lectura. Las modificaciones se realizan en el Excel descargado.</span>
                 </div>
 
                 <!-- Contenedor de Tabla -->
@@ -496,12 +409,12 @@
                                 <th class="py-3.5 px-4 font-bold">Nombre Completo</th>
                                 <th class="py-3.5 px-4 font-bold">Sueldo / Monto</th>
                                 <th class="py-3.5 px-4 font-bold">Origen / Nómina</th>
-                                <th class="py-3.5 px-4 font-bold text-right">Acciones</th>
+                                
                             </tr>
                         </thead>
                         <tbody id="results-tbody" class="divide-y divide-slate-200 dark:divide-slate-800">
                             <tr>
-                                <td colspan="6" class="py-12 px-6 text-center text-slate-400">
+                                <td colspan="5" class="py-12 px-6 text-center text-slate-400">
                                     <div class="flex flex-col items-center justify-center gap-2">
                                         <i data-lucide="folder-search" class="w-8 h-8 text-slate-400/70"></i>
                                         <p class="font-semibold text-sm text-slate-500 dark:text-slate-400">Sin datos cargados todavía</p>
@@ -525,9 +438,8 @@
             payrollFiles: [],   // { id, name, size, rows, columns }
             masterRecords: [],  // Registros unificados de BD Maestra
             payrollRecords: [], // Registros unificados de Nóminas
-            matchedRows: [],    // Filas resultantes del cruce/filtrado (editables)
+            matchedRows: [],    // Filas resultantes del cruce/filtrado (solo lectura)
             customColumns: [],  // Columnas agregadas manualmente por el usuario
-            geminiApiKey: '',
             pdfCancelRequested: false
         };
 
@@ -613,22 +525,6 @@
                 el.classList.remove('flex');
             }
             if (window.lucide) lucide.createIcons();
-        }
-
-        function saveApiKey() {
-            const val = document.getElementById('gemini-api-key').value.trim();
-            state.geminiApiKey = val;
-            const badge = document.getElementById('ai-status-badge');
-            if (val) {
-                badge.textContent = 'Gemini AI';
-                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-500 font-bold';
-                showToast('API Key de Gemini configurada para esta sesión.', 'success');
-            } else {
-                badge.textContent = 'Local';
-                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500';
-                showToast('Modo local activado (sin API Key).', 'info');
-            }
-            toggleModal('ai-modal', false);
         }
 
         function updateSimilarityLabel(val) {
@@ -1147,20 +1043,14 @@
         }
 
         // ==========================================
-        // RENDERIZADO Y EDICIÓN EN VIVO DE TABLA
+        // RENDERIZADO DE TABLA (SOLO LECTURA)
         // ==========================================
-        function getActiveTableColumns() {
-            const baseCols = ['Cédula / ID', 'Nombre Completo', 'Sueldo / Monto', 'Origen / Nómina'];
-            return [...baseCols, ...state.customColumns];
-        }
-
         function renderResultsTable() {
             const thead = document.getElementById('results-thead');
             const tbody = document.getElementById('results-tbody');
             const searchQuery = (document.getElementById('table-search')?.value || '').toLowerCase().trim();
             const originFilter = document.getElementById('origin-filter')?.value || 'all';
 
-            const extraCols = state.customColumns;
             thead.innerHTML = `
                 <tr>
                     <th class="py-3.5 px-4 font-bold">Estado Cruce</th>
@@ -1168,8 +1058,6 @@
                     <th class="py-3.5 px-4 font-bold">Nombre Completo</th>
                     <th class="py-3.5 px-4 font-bold">Sueldo / Monto</th>
                     <th class="py-3.5 px-4 font-bold">Origen / Nómina</th>
-                    ${extraCols.map(col => `<th class="py-3.5 px-4 font-bold text-emerald-600 dark:text-emerald-400">${escapeHtml(col)}</th>`).join('')}
-                    <th class="py-3.5 px-4 font-bold text-right">Acciones</th>
                 </tr>
             `;
 
@@ -1177,250 +1065,42 @@
                 if (originFilter === 'matched' && !row._matched) return false;
                 if (originFilter === 'unmatched' && row._matched) return false;
                 if (!searchQuery) return true;
-                const haystack = [
-                    row._cedula,
-                    row._nombre,
-                    row._sourceFile,
-                    String(row._sueldo),
-                    ...extraCols.map(c => row.data?.[c] || '')
-                ].join(' ').toLowerCase();
-                return haystack.includes(searchQuery);
+                return [row._cedula, row._nombre, row._sourceFile, String(row._sueldo)]
+                    .join(' ').toLowerCase().includes(searchQuery);
             });
 
-            const totalColspan = 6 + extraCols.length;
             document.getElementById('visible-rows-count').textContent = filtered.length.toLocaleString();
-
-            // Calcular suma de sueldos visibles
-            const totalMonto = filtered.reduce((acc, r) => acc + (parseFloat(r._sueldo) || 0), 0);
-            const totalsSummary = document.getElementById('totals-summary');
-            totalsSummary.innerHTML = `
-                <span>Mostrando <strong id="visible-rows-count">${filtered.length.toLocaleString()}</strong> registro(s)</span>
-                <span>Suma visible: <strong class="text-emerald-600 dark:text-emerald-400">$${totalMonto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
+            const totalMonto = filtered.reduce((acc, row) => acc + (parseFloat(row._sueldo) || 0), 0);
+            document.getElementById('totals-summary').innerHTML = `
+                <span>Mostrando <strong>${filtered.length.toLocaleString()}</strong> registro(s)</span>
+                <span>Suma visible: <strong class="text-emerald-600 dark:text-emerald-400">$ ${totalMonto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
             `;
 
             if (!filtered.length) {
                 tbody.innerHTML = `
-                    <tr>
-                        <td colspan="${totalColspan}" class="py-10 px-6 text-center text-slate-400">
-                            No hay registros que coincidan con el filtro actual.
-                        </td>
-                    </tr>
-                `;
-                if (window.lucide) lucide.createIcons();
+                    <tr><td colspan="5" class="py-10 px-6 text-center text-slate-400">
+                        No hay registros que coincidan con el filtro actual.
+                    </td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map(row => {
                 const statusBadge = row._matched
-                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" title="${escapeAttr(row._matchMethod)}">✓ Coincide</span>`
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" title="${escapeAttr(row._matchMethod || 'Coincidencia')}">✓ Coincide</span>`
                     : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">! Sin match</span>`;
-
-                const cedEdited = row._editedCells?.cedula ? 'cell-edited' : '';
-                const nomEdited = row._editedCells?.nombre ? 'cell-edited' : '';
-                const sueEdited = row._editedCells?.sueldo ? 'cell-edited' : '';
-
-                const extraCellsHtml = extraCols.map(col => {
-                    const val = row.data?.[col] ?? '';
-                    const isEd = row._editedCells?.[col] ? 'cell-edited' : '';
-                    return `
-                        <td contenteditable="true"
-                            onblur="handleCellEdit('${row._uid}', '${escapeAttr(col)}', this.innerText, 'custom')"
-                            class="py-3 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${isEd}">
-                            ${escapeHtml(val)}
-                        </td>
-                    `;
-                }).join('');
-
                 return `
                     <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
                         <td class="py-3 px-4 whitespace-nowrap">${statusBadge}</td>
-                        <td contenteditable="true"
-                            onblur="handleCellEdit('${row._uid}', '_cedula', this.innerText, 'cedula')"
-                            class="py-3 px-4 font-mono rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${cedEdited}">
-                            ${escapeHtml(row._cedula)}
-                        </td>
-                        <td contenteditable="true"
-                            onblur="handleCellEdit('${row._uid}', '_nombre', this.innerText, 'nombre')"
-                            class="py-3 px-4 font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${nomEdited}">
-                            ${escapeHtml(row._nombre)}
-                        </td>
-                        <td contenteditable="true"
-                            onblur="handleCellEdit('${row._uid}', '_sueldo', this.innerText, 'sueldo')"
-                            class="py-3 px-4 font-semibold text-emerald-600 dark:text-emerald-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${sueEdited}">
-                            ${Number(row._sueldo || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
+                        <td class="py-3 px-4 font-mono whitespace-nowrap">${escapeHtml(row._cedula)}</td>
+                        <td class="py-3 px-4 font-medium">${escapeHtml(row._nombre)}</td>
+                        <td class="py-3 px-4 font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${Number(row._sueldo || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                         <td class="py-3 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">${escapeHtml(row._sourceFile)}</td>
-                        ${extraCellsHtml}
-                        <td class="py-3 px-4 text-right whitespace-nowrap">
-                            <button onclick="deleteResultRow('${row._uid}')" title="Eliminar fila" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `;
+                    </tr>`;
             }).join('');
-
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function handleCellEdit(uid, field, rawText, kind) {
-            const row = state.matchedRows.find(r => r._uid === uid);
-            if (!row) return;
-            const cleaned = String(rawText || '').trim();
-
-            if (kind === 'sueldo') {
-                const num = parseFloat(cleaned.replace(/[^0-9.-]/g, ''));
-                const finalNum = isNaN(num) ? 0 : num;
-                if (row._sueldo !== finalNum) {
-                    row._sueldo = finalNum;
-                    row._editedCells.sueldo = true;
-                    renderResultsTable();
-                }
-            } else if (kind === 'cedula') {
-                if (row._cedula !== cleaned) {
-                    row._cedula = cleaned;
-                    row._editedCells.cedula = true;
-                }
-            } else if (kind === 'nombre') {
-                if (row._nombre !== cleaned) {
-                    row._nombre = cleaned;
-                    row._editedCells.nombre = true;
-                }
-            } else if (kind === 'custom') {
-                if (row.data[field] !== cleaned) {
-                    row.data[field] = cleaned;
-                    row._editedCells[field] = true;
-                }
-            }
-        }
-
-        function deleteResultRow(uid) {
-            state.matchedRows = state.matchedRows.filter(r => r._uid !== uid);
-            renderResultsTable();
-            showToast('Fila eliminada de la tabla.', 'info');
-        }
-
-        function addManualRow() {
-            const newRow = {
-                _uid: `manual_${Date.now()}`,
-                _matched: true,
-                _matchMethod: 'Manual',
-                _sourceFile: 'Agregado manual',
-                _cedula: '',
-                _nombre: 'Nuevo Registro',
-                _sueldo: 0,
-                _editedCells: { nombre: true },
-                data: {}
-            };
-            state.customColumns.forEach(c => { newRow.data[c] = ''; });
-            state.matchedRows.unshift(newRow);
-            renderResultsTable();
-            showToast('Nueva fila agregada al inicio de la tabla.', 'success');
-        }
-
-        function openAddColumnModal() {
-            document.getElementById('new-column-name').value = '';
-            document.getElementById('new-column-default').value = '';
-            toggleModal('column-modal', true);
-        }
-
-        function confirmAddColumn() {
-            const colName = document.getElementById('new-column-name').value.trim();
-            const defVal = document.getElementById('new-column-default').value.trim();
-            if (!colName) {
-                showToast('Escribe un nombre para la columna.', 'warning');
-                return;
-            }
-            if (!state.customColumns.includes(colName)) {
-                state.customColumns.push(colName);
-            }
-            state.matchedRows.forEach(r => {
-                if (!r.data) r.data = {};
-                if (!(colName in r.data) || r.data[colName] === '') {
-                    r.data[colName] = defVal;
-                }
-            });
-            toggleModal('column-modal', false);
-            renderResultsTable();
-            showToast(`Columna "${colName}" agregada.`, 'success');
         }
 
         // ==========================================
-        // ESTANDARIZACIÓN (LOCAL O GEMINI AI)
-        // ==========================================
-        async function runGeminiSmartEnhance() {
-            if (!state.matchedRows.length) {
-                showToast('No hay registros en la tabla para estandarizar.', 'warning');
-                return;
-            }
-
-            const btn = document.getElementById('ai-clean-btn');
-            btn.disabled = true;
-
-            if (!state.geminiApiKey) {
-                // Limpieza local inteligente (Title Case en nombres, formato de cédula RD)
-                state.matchedRows.forEach(row => {
-                    if (row._nombre) {
-                        row._nombre = row._nombre
-                            .toLowerCase()
-                            .replace(/\s+/g, ' ')
-                            .trim()
-                            .replace(/ \w+/g, w => w.charAt(0).toUpperCase() + w.slice(1));
-                        row._editedCells.nombre = true;
-                    }
-                    const digits = normalizeCedula(row._cedula);
-                    if (digits.length === 11) {
-                        row._cedula = `${digits.slice(0, 3)}-${digits.slice(3, 10)}-${digits.slice(10)}`;
-                        row._editedCells.cedula = true;
-                    }
-                });
-                renderResultsTable();
-                btn.disabled = false;
-                showToast('Nombres y cédulas estandarizados localmente.', 'success');
-                return;
-            }
-
-            try {
-                showToast('Estandarizando nombres con Gemini AI...', 'info');
-                const sample = state.matchedRows.slice(0, 40).map((r, i) => ({ index: i, nombre: r._nombre }));
-                const resp = await fetch(
-                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: [{
-                                parts: [{
-                                    text: `Estandariza estos nombres propios en español (Title Case limpio, sin espacios dobles ni abreviaturas rotas) y devuélveme ÚNICAMENTE un JSON array con objetos { "index": number, "nombre": string }: ${JSON.stringify(sample)}`
-                                }]
-                            }],
-                            generationConfig: { responseMimeType: 'application/json' }
-                        })
-                    }
-                );
-                const json = await resp.json();
-                const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-                const parsed = JSON.parse(rawText);
-                if (Array.isArray(parsed)) {
-                    parsed.forEach(item => {
-                        if (typeof item.index === 'number' && state.matchedRows[item.index] && item.nombre) {
-                            state.matchedRows[item.index]._nombre = String(item.nombre).trim();
-                            state.matchedRows[item.index]._editedCells.nombre = true;
-                        }
-                    });
-                    renderResultsTable();
-                    showToast('Nombres estandarizados con Gemini AI.', 'success');
-                }
-            } catch (err) {
-                console.error(err);
-                showToast('Error al conectar con Gemini AI; se aplicó limpieza local.', 'warning');
-            } finally {
-                btn.disabled = false;
-            }
-        }
-
-        // ==========================================
-        // EXPORTACIÓN A EXCEL (.XLSX) EDITABLE Y HTML
+        // EXPORTACIÓN A EXCEL (.XLSX) EDITABLE
         // ==========================================
         function exportEditableExcel() {
             if (!state.matchedRows.length) {
@@ -1440,9 +1120,11 @@
                     'Sueldo / Monto': Number(r._sueldo || 0),
                     'Origen / Nómina': r._sourceFile
                 };
-                state.customColumns.forEach(col => {
-                    obj[col] = r.data?.[col] ?? '';
-                });
+                if (r.data && typeof r.data === 'object') {
+                    Object.entries(r.data).forEach(([key, value]) => {
+                        if (!(key in obj)) obj[key] = value ?? '';
+                    });
+                }
                 return obj;
             });
 
