@@ -243,7 +243,7 @@
                     Centro de conciliación de nóminas
                 </h1>
                 <p class="text-xs text-slate-500 dark:text-slate-400">
-                    Gestión y validación de archivos frente a una base maestra. Consolida registros, revisa coincidencias y genera reportes editables.
+                    Gestión y validación de archivos frente a una base maestra. Consolida registros, revisa coincidencias y descarga el resultado en Excel para editarlo fuera de la página.
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -362,9 +362,9 @@
 
             </section>
 
-            <!-- TABLA DE RESULTADOS INTERACTIVA Y 100% EDITABLE -->
+            <!-- TABLA DE RESULTADOS DE SOLO LECTURA -->
             <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
-                <!-- Barra de Herramientas y Edición -->
+                <!-- Búsqueda y filtros de consulta -->
                 <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                     <div>
                         <h3 class="text-base font-bold flex items-center gap-2">
@@ -376,7 +376,7 @@
                         </p>
                     </div>
 
-                    <!-- Controles de Edición + Buscador + Filtros -->
+                    <!-- Buscador y filtros -->
                     <div class="flex flex-wrap items-center gap-2">
 <div class="relative flex-1 sm:flex-initial">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -1100,7 +1100,7 @@
         }
 
         // ==========================================
-        // EXPORTACIÓN A EXCEL (.XLSX) EDITABLE Y HTML
+        // EXPORTACIÓN A EXCEL (.XLSX) EDITABLE
         // ==========================================
         function exportEditableExcel() {
             if (!state.matchedRows.length) {
