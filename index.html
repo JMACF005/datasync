@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JMACF DataSync | Plataforma de conciliación</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS (XLSX) para lectura y exportación de Excel 100% libre y editable -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- PDF.js para extracción de tablas y datos desde documentos PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        };
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        @keyframes pulse-border-blue {
+            0%, 100% { border-color: rgba(59, 130, 246, 0.45); }
+            50% { border-color: rgba(59, 130, 246, 0.95); }
+        }
+        @keyframes pulse-border-emerald {
+            0%, 100% { border-color: rgba(16, 185, 129, 0.45); }
+            50% { border-color: rgba(16, 185, 129, 0.95); }
+        }
+        .drag-active-db {
+            animation: pulse-border-blue 1.4s infinite;
+            background-color: rgba(59, 130, 246, 0.08);
+        }
+        .drag-active-payroll {
+            animation: pulse-border-emerald 1.4s infinite;
+            background-color: rgba(16, 185, 129, 0.08);
+        }
+        .cell-edited {
+            background-color: rgba(16, 185, 129, 0.14) !important;
+            border: 1px solid rgba(16, 185, 129, 0.55) !important;
+        }
+
+        /* Identidad visual empresarial */
+        :root { color-scheme: light; }
+        body { background: #f3f6fa !important; color: #172338 !important; }
+        aside { background: #10233f !important; color: #e8eef7 !important; border-color: #233a5b !important; }
+        aside .border-slate-200, aside .dark\:border-slate-800 { border-color: #29415f !important; }
+        aside .text-slate-500, aside .dark\:text-slate-400, aside .text-slate-400 { color: #a9b9ce !important; }
+        aside .bg-slate-100, aside .dark\:bg-slate-800, aside .bg-slate-100\/80 { background: #1a3455 !important; }
+        aside select { background: #10233f !important; color: #f1f5f9 !important; border-color: #3a5271 !important; }
+        main { background: #f3f6fa !important; }
+        main header { background: rgba(255,255,255,.96) !important; border-color: #dce4ee !important; box-shadow: 0 2px 10px rgba(16,35,63,.04); }
+        main .bg-white, main .dark\:bg-slate-900 { background: #fff !important; }
+        main .border-slate-200, main .dark\:border-slate-800 { border-color: #dce4ee !important; }
+        main .rounded-2xl { border-radius: 12px !important; }
+        main .shadow-sm { box-shadow: 0 2px 8px rgba(16,35,63,.045) !important; }
+        #drop-zone-db, #drop-zone-payroll { background: #f8fbff !important; border-color: #b8c9df !important; border-radius: 10px !important; }
+        #drop-zone-db:hover, #drop-zone-payroll:hover { background: #eff6ff !important; border-color: #4777b8 !important; }
+        button, input, select { border-radius: 8px; }
+        button { transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+        button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(37,99,235,.22); outline-offset: 1px; }
+        .glass-panel { backdrop-filter: none; -webkit-backdrop-filter: none; }
+        @media (min-width: 1024px) { aside { min-height: 100vh; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Notificaciones Toast flotantes -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Modal de Vista Previa de Archivo Individual -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-5xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between p-5 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 rounded-xl bg-blue-500/10 text-blue-500">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 id="preview-title" class="text-base font-bold truncate max-w-xs sm:max-w-md">Archivo.xlsx</h3>
+                        <p id="preview-subtitle" class="text-xs text-slate-500 dark:text-slate-400">0 registros extraídos</p>
+                    </div>
+                </div>
+                <button onclick="toggleModal('preview-modal', false)" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="preview-body" class="p-5 overflow-auto flex-1 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Progreso de Extracción PDF -->
+    <div id="pdf-progress-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500">
+                    <i data-lucide="file-text" class="w-6 h-6 animate-pulse"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold">Extrayendo Datos del PDF</h3>
+                    <p id="pdf-progress-file" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[260px]">documento.pdf</p>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span id="pdf-progress-text">Preparando páginas...</span>
+                    <span id="pdf-progress-pct" class="text-emerald-500">0%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                    <div id="pdf-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-150" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button onclick="cancelPdfProcessing()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold">
+                    Cancelar / Detener
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR DE CONTROL Y REGLAS -->
+    <aside class="w-full lg:w-80 bg-white dark:bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between shrink-0">
+        <div>
+            <!-- Brand Header -->
+            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-blue-700 flex items-center justify-center text-white font-bold shadow-sm">
+                        JM
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-bold text-base tracking-tight">JMACF DataSync</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">PLATAFORMA DE CONCILIACIÓN · v2.2</p>
+                    </div>
+                </div>
+                <button id="theme-toggle" title="Cambiar tema Claro / Oscuro" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-blue-600"></i>
+                </button>
+            </div>
+
+            <!-- CONFIGURACIÓN DEL PROCESO -->
+            <div class="p-4">
+                <!-- Panel de Mapeo y Reglas de Filtrado -->
+                <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-blue-500"></i>
+                        Motor de Filtrado & Cruce
+                    </span>
+
+                    <!-- Modo de Filtrado -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Modo de Resultado</label>
+                        <select id="filter-mode-select" onchange="runPayrollMatching()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="matches_only">Solo Coincidencias (Filtradas con BD)</option>
+                            <option value="all_unified">Todos los Registros (Unificados)</option>
+                            <option value="not_in_db">Solo No Encontrados en BD</option>
+                        </select>
+                    </div>
+
+                    <!-- Columna Clave Base de Datos -->
+                    <div>
+                        <label class="block text-xs font-semibold text-blue-600 dark:text-blue-400 mb-1">Columna Llave Base Maestra</label>
+                        <select id="db-key-select" onchange="runPayrollMatching()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="__auto__">Auto-detectar Cédula / Nombre</option>
+                        </select>
+                    </div>
+
+                    <!-- Columna Clave Nóminas -->
+                    <div>
+                        <label class="block text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">Columna Llave Nóminas</label>
+                        <select id="payroll-key-select" onchange="runPayrollMatching()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="__auto__">Auto-detectar Cédula / Nombre</option>
+                        </select>
+                    </div>
+
+                    <!-- Slider de Similitud Fuzzy -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Tolerancia de Coincidencia (%)</label>
+                            <span id="similarity-value" class="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-md">72%</span>
+                        </div>
+                        <input type="range" id="similarity-slider" min="55" max="100" value="72" oninput="updateSimilarityLabel(this.value)" onchange="runPayrollMatching()" class="w-full accent-blue-600 cursor-pointer">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                            <span>Amplia (55%)</span>
+                            <span>Exacta (100%)</span>
+                        </div>
+                    </div>
+
+                    <!-- Opciones de Normalización -->
+                    <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-700/70">
+                        <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-600 dark:text-slate-300">
+                            <input type="checkbox" id="opt-normalize-id" checked onchange="runPayrollMatching()" class="rounded text-blue-600 focus:ring-blue-500">
+                            Normalizar Cédula RD (sin guiones)
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-600 dark:text-slate-300">
+                            <input type="checkbox" id="opt-ignore-accents" checked onchange="runPayrollMatching()" class="rounded text-blue-600 focus:ring-blue-500">
+                            Ignorar tildes, mayúsculas y espacios
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Sidebar -->
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800 text-center lg:text-left">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>Excel .XLSX Sin Bloqueos</span>
+                <span class="font-semibold text-blue-500">Sr JMACF © 2026</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL DEL DASHBOARD -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+        <!-- Top Header Bar -->
+        <header class="bg-white/85 dark:bg-slate-900/85 glass-panel border-b border-slate-200 dark:border-slate-800 px-6 py-4 sticky top-0 z-30 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+                    Centro de conciliación de nóminas
+                </h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                    Gestión y validación de archivos frente a una base maestra. Consolida registros, revisa coincidencias y descarga el resultado en Excel para editarlo fuera de la página.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="clearAllData()" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    Limpiar
+                </button>
+                <button onclick="exportEditableExcel()" class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    Descargar Excel Editable (.xlsx)
+                </button>
+            </div>
+        </header>
+
+        <div class="p-6 space-y-6 max-w-[1650px] w-full mx-auto">
+
+            <!-- KPI SUMMARY CARDS -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Registros en Base Maestra</p>
+                        <h2 id="kpi-db-total" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">0</h2>
+                        <p id="kpi-db-sub" class="text-[11px] text-slate-400 mt-1">0 archivo(s) maestro(s)</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center">
+                        <i data-lucide="database" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Registros en Nóminas</p>
+                        <h2 id="kpi-payroll-total" class="text-2xl font-extrabold mt-1">0</h2>
+                        <p id="kpi-payroll-sub" class="text-[11px] text-slate-400 mt-1">0 nómina(s) cargada(s)</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Coincidencias Filtradas</p>
+                        <h2 id="kpi-matched-total" class="text-2xl font-extrabold text-emerald-500 mt-1">0</h2>
+                        <p id="kpi-matched-sub" class="text-[11px] text-emerald-600/80 dark:text-emerald-400/80 mt-1">Validadas contra BD</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                        <i data-lucide="user-check" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pendientes / No Encontrados</p>
+                        <h2 id="kpi-unmatched-total" class="text-2xl font-extrabold text-amber-500 mt-1">0</h2>
+                        <p id="kpi-unmatched-sub" class="text-[11px] text-slate-400 mt-1">Fuera de cruce o sin match</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                        <i data-lucide="user-x" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DOS ZONAS DE CARGA DIFERENCIADAS: PASO 1 (BD MAESTRA) Y PASO 2 (NÓMINAS) -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- PASO 1: BASE DE DATOS MAESTRA -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider">Paso 1</span>
+                            <div>
+                                <h3 class="text-sm font-bold">Base de Datos Maestra</h3>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Fuente de referencia para validar los registros</p>
+                            </div>
+                        </div>
+                        <span id="db-files-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500">0 archivo(s)</span>
+                    </div>
+
+                    <div id="drop-zone-db" onclick="document.getElementById('file-input-db').click()" class="border-2 border-dashed border-blue-400/40 dark:border-blue-500/30 hover:border-blue-500 rounded-xl p-5 text-center cursor-pointer transition-all bg-blue-500/[0.02] hover:bg-blue-500/[0.05] group">
+                        <input type="file" id="file-input-db" multiple accept=".xlsx,.xls,.csv" class="hidden" onchange="handleRoleFilesSelect(this.files, 'db')">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 mx-auto flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i data-lucide="database-backup" class="w-5 h-5"></i>
+                        </div>
+                        <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Selecciona la base de datos maestra</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Haz clic en el ícono del ojo para inspeccionar columnas y filas</p>
+                    </div>
+
+                    <div id="db-files-list" class="mt-3 space-y-2 max-h-[155px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- PASO 2: NÓMINAS A FILTRAR -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold uppercase tracking-wider">Paso 2</span>
+                            <div>
+                                <h3 class="text-sm font-bold">Nóminas a Filtrar</h3>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Incorpora los archivos que deseas conciliar</p>
+                            </div>
+                        </div>
+                        <span id="payroll-files-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500">0 archivo(s)</span>
+                    </div>
+
+                    <div id="drop-zone-payroll" onclick="document.getElementById('file-input-payroll').click()" class="border-2 border-dashed border-emerald-400/40 dark:border-emerald-500/30 hover:border-emerald-500 rounded-xl p-5 text-center cursor-pointer transition-all bg-emerald-500/[0.02] hover:bg-emerald-500/[0.05] group">
+                        <input type="file" id="file-input-payroll" multiple accept=".xlsx,.xls,.csv,.pdf" class="hidden" onchange="handleRoleFilesSelect(this.files, 'payroll')">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 mx-auto flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                        </div>
+                        <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Selecciona uno o varios archivos de nómina</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Se unifican entre sí y se filtran contra la Base Maestra del Paso 1</p>
+                    </div>
+
+                    <div id="payroll-files-list" class="mt-3 space-y-2 max-h-[155px] overflow-y-auto pr-1"></div>
+                </div>
+
+            </section>
+
+            <!-- TABLA DE RESULTADOS DE SOLO LECTURA -->
+            <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
+                <!-- Búsqueda y filtros de consulta -->
+                <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-bold flex items-center gap-2">
+                            <i data-lucide="table-properties" class="w-5 h-5 text-emerald-500"></i>
+                            Tabla Consolidada y Filtrada (Solo lectura)
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            Los resultados se muestran solo para consulta. Descarga el Excel para corregir, completar o modificar los datos.
+                        </p>
+                    </div>
+
+                    <!-- Buscador y filtros -->
+                    <div class="flex flex-wrap items-center gap-2">
+<div class="relative flex-1 sm:flex-initial">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="table-search" oninput="renderResultsTable()" placeholder="Buscar cédula, nombre, empresa..." class="w-full sm:w-56 pl-9 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 text-xs focus:outline-none transition">
+                        </div>
+
+                        <select id="origin-filter" onchange="renderResultsTable()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-blue-500 text-xs font-medium focus:outline-none">
+                            <option value="all">Ver todos en vista</option>
+                            <option value="matched">Coincide con BD</option>
+                            <option value="unmatched">No encontrado en BD</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Resumen de Totales Numéricos en Vivo -->
+                <div id="totals-bar" class="px-5 py-2.5 bg-slate-50/90 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-300">
+                    <div id="totals-summary" class="flex flex-wrap items-center gap-4">
+                        <span>Mostrando <strong id="visible-rows-count">0</strong> registro(s)</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">La tabla es de solo lectura. Las modificaciones se realizan en el Excel descargado.</span>
+                </div>
+
+                <!-- Contenedor de Tabla -->
+                <div class="overflow-x-auto max-h-[540px]">
+                    <table id="results-table" class="w-full text-left border-collapse text-xs">
+                        <thead id="results-thead" class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 uppercase text-[11px] tracking-wider sticky top-0 z-10">
+                            <tr>
+                                <th class="py-3.5 px-4 font-bold">Estado Cruce</th>
+                                <th class="py-3.5 px-4 font-bold">Cédula / ID</th>
+                                <th class="py-3.5 px-4 font-bold">Nombre Completo</th>
+                                <th class="py-3.5 px-4 font-bold">Sueldo / Monto</th>
+                                <th class="py-3.5 px-4 font-bold">Origen / Nómina</th>
+                                
+                            </tr>
+                        </thead>
+                        <tbody id="results-tbody" class="divide-y divide-slate-200 dark:divide-slate-800">
+                            <tr>
+                                <td colspan="5" class="py-12 px-6 text-center text-slate-400">
+                                    <div class="flex flex-col items-center justify-center gap-2">
+                                        <i data-lucide="folder-search" class="w-8 h-8 text-slate-400/70"></i>
+                                        <p class="font-semibold text-sm text-slate-500 dark:text-slate-400">Sin datos cargados todavía</p>
+                                        <p class="text-xs max-w-md">Sube tu <strong>Base de Datos Maestra</strong> en el Paso 1 y tus <strong>Nóminas</strong> en el Paso 2, o haz clic en <strong>"Cargar Datos de Ejemplo"</strong> en el menú lateral.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // ESTADO GLOBAL DE LA APLICACIÓN
+        // ==========================================
+        const state = {
+            dbFiles: [],        // { id, name, size, rows, columns }
+            payrollFiles: [],   // { id, name, size, rows, columns }
+            masterRecords: [],  // Registros unificados de BD Maestra
+            payrollRecords: [], // Registros unificados de Nóminas
+            matchedRows: [],    // Filas resultantes del cruce/filtrado (solo lectura)
+            customColumns: [],  // Columnas agregadas manualmente por el usuario
+            pdfCancelRequested: false
+        };
+
+        // Inicialización de iconos y eventos de drag & drop
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+            setupThemeToggle();
+            setupDropZones();
+        });
+
+        function setupThemeToggle() {
+            const btn = document.getElementById('theme-toggle');
+            btn.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                if (window.lucide) lucide.createIcons();
+            });
+        }
+
+        function setupDropZones() {
+            const configs = [
+                { zoneId: 'drop-zone-db', activeClass: 'drag-active-db', role: 'db' },
+                { zoneId: 'drop-zone-payroll', activeClass: 'drag-active-payroll', role: 'payroll' }
+            ];
+
+            configs.forEach(({ zoneId, activeClass, role }) => {
+                const zone = document.getElementById(zoneId);
+                if (!zone) return;
+
+                ['dragenter', 'dragover'].forEach(evt => {
+                    zone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        zone.classList.add(activeClass);
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach(evt => {
+                    zone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        zone.classList.remove(activeClass);
+                    });
+                });
+
+                zone.addEventListener('drop', (e) => {
+                    const files = e.dataTransfer?.files;
+                    if (files && files.length) {
+                        handleRoleFilesSelect(files, role);
+                    }
+                });
+            });
+        }
+
+        // ==========================================
+        // NOTIFICACIONES Y MODALES
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-600 text-white',
+                info: 'bg-slate-800 dark:bg-slate-700 text-white'
+            };
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-all ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 250);
+            }, 3400);
+        }
+
+        function toggleModal(modalId, show) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            if (show) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateSimilarityLabel(val) {
+            document.getElementById('similarity-value').textContent = `${val}%`;
+        }
+
+        // ==========================================
+        // CARGA Y PARSEO DE ARCHIVOS (EXCEL / CSV / PDF)
+        // ==========================================
+        async function handleRoleFilesSelect(fileList, role) {
+            const files = Array.from(fileList || []);
+            if (!files.length) return;
+
+            for (const file of files) {
+                const ext = file.name.split('.').pop().toLowerCase();
+                try {
+                    if (['xlsx', 'xls', 'csv'].includes(ext)) {
+                        const parsed = await parseSpreadsheetFile(file);
+                        addParsedFileToRole(file, parsed.rows, parsed.columns, role);
+                    } else if (ext === 'pdf') {
+                        if (role === 'db') {
+                            showToast('Para Base de Datos Maestra se recomienda Excel/CSV; extrayendo PDF...', 'warning');
+                        }
+                        const parsed = await parsePdfFile(file);
+                        if (parsed && parsed.rows.length > 0) {
+                            addParsedFileToRole(file, parsed.rows, parsed.columns, role);
+                        } else if (!state.pdfCancelRequested) {
+                            showToast(`No se detectaron filas estructuradas en ${file.name}.`, 'warning');
+                        }
+                    } else {
+                        showToast(`Formato no soportado: ${file.name}`, 'error');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast(`Error al leer ${file.name}: ${err.message}`, 'error');
+                }
+            }
+
+            // Reset input para permitir volver a subir el mismo archivo
+            const inputEl = document.getElementById(role === 'db' ? 'file-input-db' : 'file-input-payroll');
+            if (inputEl) inputEl.value = '';
+
+            rebuildMasterAndPayroll();
+            refreshKeySelectors();
+            runPayrollMatching();
+            renderFilesLists();
+            updateKpis();
+        }
+
+        function parseSpreadsheetFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+                        if (!rawRows.length) {
+                            resolve({ rows: [], columns: [] });
+                            return;
+                        }
+
+                        const columnsSet = new Set();
+                        const cleanRows = rawRows.map(r => {
+                            const obj = {};
+                            Object.keys(r).forEach(k => {
+                                const colName = String(k).trim() || 'Columna';
+                                columnsSet.add(colName);
+                                let val = r[k];
+                                if (val instanceof Date && !isNaN(val)) {
+                                    val = val.toISOString().split('T')[0];
+                                }
+                                obj[colName] = val === null || val === undefined ? '' : String(val).trim();
+                            });
+                            return obj;
+                        }).filter(row => Object.values(row).some(v => v !== ''));
+
+                        resolve({ rows: cleanRows, columns: Array.from(columnsSet) });
+                    } catch (err) {
+                        reject(err);
+                    }
+                };
+                reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        // Extractor de PDF usando PDF.js agrupando texto por línea (Y) y columna (X)
+        async function parsePdfFile(file) {
+            if (!window.pdfjsLib) {
+                throw new Error('PDF.js no cargó correctamente.');
+            }
+            state.pdfCancelRequested = false;
+            toggleModal('pdf-progress-modal', true);
+            document.getElementById('pdf-progress-file').textContent = file.name;
+
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const totalPages = pdf.numPages;
+
+            const extractedRows = [];
+            const detectedColumns = new Set(['Registro', 'Nombre', 'Cedula', 'Cargo', 'Sueldo', 'Pagina']);
+
+            for (let p = 1; p <= totalPages; p++) {
+                if (state.pdfCancelRequested) {
+                    toggleModal('pdf-progress-modal', false);
+                    showToast('Extracción de PDF cancelada por el usuario.', 'warning');
+                    return { rows: extractedRows, columns: Array.from(detectedColumns) };
+                }
+
+                const pct = Math.round((p / totalPages) * 100);
+                document.getElementById('pdf-progress-text').textContent = `Procesando página ${p} de ${totalPages}...`;
+                document.getElementById('pdf-progress-pct').textContent = `${pct}%`;
+                document.getElementById('pdf-progress-bar').style.width = `${pct}%`;
+
+                // Ceder el hilo brevemente cada 5 páginas para mantener fluida la UI
+                if (p % 5 === 0) {
+                    await new Promise(r => setTimeout(r, 10));
+                }
+
+                const page = await pdf.getPage(p);
+                const textContent = await page.getTextContent();
+                const items = textContent.items || [];
+
+                // Agrupar items por coordenada Y aproximada (tolerancia de 4px)
+                const linesMap = new Map();
+                items.forEach(item => {
+                    if (!item.str || !item.str.trim()) return;
+                    const x = item.transform[4];
+                    const y = item.transform[5];
+                    const yKey = Math.round(y / 4) * 4;
+                    if (!linesMap.has(yKey)) linesMap.set(yKey, []);
+                    linesMap.get(yKey).push({ x, y, text: item.str.trim() });
+                });
+
+                // Ordenar líneas de arriba hacia abajo (Y descendente en PDF)
+                const sortedY = Array.from(linesMap.keys()).sort((a, b) => b - a);
+
+                for (const yKey of sortedY) {
+                    const lineItems = linesMap.get(yKey).sort((a, b) => a.x - b.x);
+                    const fullLine = lineItems.map(i => i.text).join(' ').replace(/\s+/g, ' ').trim();
+                    if (!fullLine) continue;
+
+                    // Detectar cédula dominicana (001-1234567-8 o 11 dígitos) o registro numérico + nombre
+                    const cedulaMatch = fullLine.match(/ \d{3}-?\d{7}-?\d{1} /);
+                    const amounts = fullLine.match(/ \d{1,3}(?:,\d{3})*(?:\.\d{2}) /g) || [];
+
+                    if (cedulaMatch || amounts.length >= 1) {
+                        const cedula = cedulaMatch ? cedulaMatch[0] : '';
+                        // Intentar extraer nombre: texto alfabético en mayúsculas o palabras consecutivas
+                        const nameCandidate = fullLine
+                            .replace(cedula, '')
+                            .replace(/ \d{1,3}(?:,\d{3})*(?:\.\d{2}) /g, '')
+                            .replace(/^\d+\s+/, '')
+                            .replace(/\s+/g, ' ')
+                            .trim();
+
+                        const sueldo = amounts.length > 0 ? amounts[amounts.length - 1] : '0.00';
+                        const bruto = amounts.length > 1 ? amounts[0] : sueldo;
+
+                        if (nameCandidate.length >= 3 || cedula) {
+                            detectedColumns.add('Sueldo Bruto');
+                            extractedRows.push({
+                                'Cedula': cedula,
+                                'Nombre': nameCandidate.slice(0, 120),
+                                'Sueldo Bruto': bruto,
+                                'Sueldo': sueldo,
+                                'Pagina': String(p),
+                                'Linea Original': fullLine.slice(0, 180)
+                            });
+                        }
+                    }
+                }
+            }
+
+            toggleModal('pdf-progress-modal', false);
+            return { rows: extractedRows, columns: Array.from(detectedColumns) };
+        }
+
+        function cancelPdfProcessing() {
+            state.pdfCancelRequested = true;
+        }
+
+        function addParsedFileToRole(file, rows, columns, role) {
+            const entry = {
+                id: `${role}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                name: file.name,
+                size: file.size,
+                rows,
+                columns
+            };
+            if (role === 'db') {
+                state.dbFiles.push(entry);
+            } else {
+                state.payrollFiles.push(entry);
+            }
+            showToast(`Cargado "${file.name}" (${rows.length} filas).`, 'success');
+        }
+
+        function removeFile(fileId, role) {
+            if (role === 'db') {
+                state.dbFiles = state.dbFiles.filter(f => f.id !== fileId);
+            } else {
+                state.payrollFiles = state.payrollFiles.filter(f => f.id !== fileId);
+            }
+            rebuildMasterAndPayroll();
+            refreshKeySelectors();
+            runPayrollMatching();
+            renderFilesLists();
+            updateKpis();
+        }
+
+        function renderFilesLists() {
+            renderSingleFileList('db-files-list', 'db-files-badge', state.dbFiles, 'db');
+            renderSingleFileList('payroll-files-list', 'payroll-files-badge', state.payrollFiles, 'payroll');
+        }
+
+        function renderSingleFileList(containerId, badgeId, files, role) {
+            const container = document.getElementById(containerId);
+            const badge = document.getElementById(badgeId);
+            badge.textContent = `${files.length} archivo(s)`;
+
+            if (!files.length) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = files.map(f => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs">
+                    <div class="min-w-0 pr-2">
+                        <p class="font-semibold truncate">${escapeHtml(f.name)}</p>
+                        <p class="text-[10px] text-slate-400">${f.rows.length} registros · ${(f.size / 1024).toFixed(1)} KB</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="previewFile('${f.id}', '${role}')" title="Vista previa" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-blue-500">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="removeFile('${f.id}', '${role}')" title="Eliminar" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-rose-500">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function previewFile(fileId, role) {
+            const list = role === 'db' ? state.dbFiles : state.payrollFiles;
+            const file = list.find(item => item.id === fileId);
+            if (!file) return;
+
+            document.getElementById('preview-title').textContent = file.name;
+            document.getElementById('preview-subtitle').textContent = `${file.rows.length} registro(s) · Mostrando hasta 50 filas`;
+
+            const cols = file.columns.length ? file.columns : Object.keys(file.rows[0] || {});
+            const sample = file.rows.slice(0, 50);
+
+            const bodyEl = document.getElementById('preview-body');
+            if (!sample.length) {
+                bodyEl.innerHTML = '<p class="text-slate-400">No hay filas para mostrar.</p>';
+            } else {
+                bodyEl.innerHTML = `
+                    <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-100 dark:bg-slate-800 text-[11px] uppercase">
+                                <tr>${cols.map(c => `<th class="py-2.5 px-3 font-bold whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}</tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                ${sample.map(row => `
+                                    <tr>${cols.map(c => `<td class="py-2 px-3 whitespace-nowrap">${escapeHtml(row[c] ?? '')}</td>`).join('')}</tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            toggleModal('preview-modal', true);
+        }
+
+        // ==========================================
+        // UNIFICACIÓN Y MOTOR DE CRUCE / FILTRADO
+        // ==========================================
+        function rebuildMasterAndPayroll() {
+            state.masterRecords = state.dbFiles.flatMap(f =>
+                f.rows.map(r => ({ ...r, _sourceFile: f.name }))
+            );
+            state.payrollRecords = state.payrollFiles.flatMap(f =>
+                f.rows.map(r => ({ ...r, _sourceFile: f.name }))
+            );
+        }
+
+        function refreshKeySelectors() {
+            const dbCols = new Set();
+            state.dbFiles.forEach(f => f.columns.forEach(c => dbCols.add(c)));
+
+            const payCols = new Set();
+            state.payrollFiles.forEach(f => f.columns.forEach(c => payCols.add(c)));
+
+            const dbSelect = document.getElementById('db-key-select');
+            const paySelect = document.getElementById('payroll-key-select');
+
+            const prevDb = dbSelect.value;
+            const prevPay = paySelect.value;
+
+            dbSelect.innerHTML = `<option value="__auto__">Auto-detectar Cédula / Nombre</option>` +
+                Array.from(dbCols).map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+
+            paySelect.innerHTML = `<option value="__auto__">Auto-detectar Cédula / Nombre</option>` +
+                Array.from(payCols).map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+
+            if (Array.from(dbCols).includes(prevDb)) dbSelect.value = prevDb;
+            if (Array.from(payCols).includes(prevPay)) paySelect.value = prevPay;
+        }
+
+        function normalizeCedula(val) {
+            return String(val || '').replace(/\D/g, '').trim();
+        }
+
+        function normalizeText(val, ignoreAccents = true) {
+            let s = String(val || '').toLowerCase().trim();
+            if (ignoreAccents) {
+                s = s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+            }
+            return s.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+
+        function stringSimilarity(a, b) {
+            if (!a || !b) return 0;
+            if (a === b) return 1;
+            const longer = a.length >= b.length ? a : b;
+            const shorter = a.length >= b.length ? b : a;
+            if (longer.length === 0) return 1;
+
+            // Similitud por tokens (útil cuando cambian el orden de nombres o apellidos)
+            const tokensA = new Set(a.split(' ').filter(Boolean));
+            const tokensB = new Set(b.split(' ').filter(Boolean));
+            if (tokensA.size > 0 && tokensB.size > 0) {
+                let common = 0;
+                tokensA.forEach(t => { if (tokensB.has(t)) common++; });
+                const tokenScore = (2 * common) / (tokensA.size + tokensB.size);
+                if (tokenScore >= 0.8) return tokenScore;
+            }
+
+            // Distancia de Levenshtein simplificada para cadenas moderadas
+            if (longer.length > 80) return 0;
+            const costs = [];
+            for (let i = 0; i <= shorter.length; i++) {
+                let lastValue = i;
+                for (let j = 0; j <= longer.length; j++) {
+                    if (i === 0) costs[j] = j;
+                    else if (j > 0) {
+                        let newValue = costs[j - 1];
+                        if (shorter.charAt(i - 1) !== longer.charAt(j - 1)) {
+                            newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                        }
+                        costs[j - 1] = lastValue;
+                        lastValue = newValue;
+                    }
+                }
+                if (i > 0) costs[longer.length] = lastValue;
+            }
+            const levScore = (longer.length - costs[longer.length]) / longer.length;
+            return levScore;
+        }
+
+        function findBestKeyField(row, explicitKey, kind = 'id') {
+            if (explicitKey && explicitKey !== '__auto__' && Object.prototype.hasOwnProperty.call(row, explicitKey)) {
+                return explicitKey;
+            }
+            const keys = Object.keys(row).filter(k => !k.startsWith('_'));
+            if (kind === 'id') {
+                return keys.find(k => /ced|dni|id|doc|identi|matricula|reg/i.test(k)) || null;
+            }
+            return keys.find(k => /nom|nombre|empleado|colaborador|servidor|persona/i.test(k)) || keys[0] || null;
+        }
+
+        function extractAmount(row) {
+            const keys = Object.keys(row).filter(k => !k.startsWith('_'));
+            const amountKey = keys.find(k => /sueldo|salario|neto|bruto|monto|pago|total|remuneracion/i.test(k));
+            if (!amountKey) return 0;
+            const cleaned = String(row[amountKey] || '0').replace(/[^0-9.-]/g, '');
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function runPayrollMatching() {
+            const filterMode = document.getElementById('filter-mode-select').value;
+            const dbKeyOpt = document.getElementById('db-key-select').value;
+            const payKeyOpt = document.getElementById('payroll-key-select').value;
+            const threshold = parseInt(document.getElementById('similarity-slider').value, 10) / 100;
+            const normId = document.getElementById('opt-normalize-id').checked;
+            const ignoreAccents = document.getElementById('opt-ignore-accents').checked;
+
+            // Pre-indexar BD Maestra por cédula y nombre normalizado
+            const dbByCedula = new Map();
+            const dbNormalizedList = [];
+
+            state.masterRecords.forEach(dbRow => {
+                const idCol = findBestKeyField(dbRow, dbKeyOpt, 'id');
+                const nameCol = findBestKeyField(dbRow, dbKeyOpt, 'name');
+                const rawId = idCol ? dbRow[idCol] : '';
+                const rawName = nameCol ? dbRow[nameCol] : '';
+
+                const cedKey = normId ? normalizeCedula(rawId) : String(rawId || '').trim().toLowerCase();
+                if (cedKey && cedKey.length >= 6) {
+                    if (!dbByCedula.has(cedKey)) dbByCedula.set(cedKey, dbRow);
+                }
+
+                const normName = normalizeText(rawName, ignoreAccents);
+                if (normName) {
+                    dbNormalizedList.push({ normName, row: dbRow });
+                }
+            });
+
+            const allEvaluated = [];
+            let matchedCount = 0;
+
+            state.payrollRecords.forEach((pRow, idx) => {
+                const pIdCol = findBestKeyField(pRow, payKeyOpt, 'id');
+                const pNameCol = findBestKeyField(pRow, payKeyOpt, 'name');
+
+                const rawId = pIdCol ? pRow[pIdCol] : '';
+                const rawName = pNameCol ? pRow[pNameCol] : '';
+                const cedKey = normId ? normalizeCedula(rawId) : String(rawId || '').trim().toLowerCase();
+                const normName = normalizeText(rawName, ignoreAccents);
+
+                let matchedDbRow = null;
+                let matchMethod = '';
+
+                if (cedKey && cedKey.length >= 6 && dbByCedula.has(cedKey)) {
+                    matchedDbRow = dbByCedula.get(cedKey);
+                    matchMethod = 'Cédula/ID';
+                } else if (normName) {
+                    let bestScore = 0;
+                    for (const candidate of dbNormalizedList) {
+                        const score = stringSimilarity(normName, candidate.normName);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            if (score >= threshold) {
+                                matchedDbRow = candidate.row;
+                                matchMethod = `Nombre (${Math.round(score * 100)}%)`;
+                            }
+                        }
+                    }
+                }
+
+                const isMatched = Boolean(matchedDbRow);
+                if (isMatched) matchedCount++;
+
+                const sueldoVal = extractAmount(pRow);
+
+                // Combinar campos de BD si hay coincidencia (sin pisar campos de nómina salvo que estén vacíos)
+                const mergedData = { ...pRow };
+                if (matchedDbRow) {
+                    Object.keys(matchedDbRow).forEach(k => {
+                        if (k.startsWith('_')) return;
+                        if (!mergedData[k] && matchedDbRow[k]) {
+                            mergedData[k] = matchedDbRow[k];
+                        }
+                    });
+                }
+
+                // Aplicar columnas personalizadas existentes
+                state.customColumns.forEach(colName => {
+                    if (!(colName in mergedData)) {
+                        mergedData[colName] = '';
+                    }
+                });
+
+                allEvaluated.push({
+                    _uid: `row_${idx}_${Date.now()}`,
+                    _matched: isMatched,
+                    _matchMethod: matchMethod,
+                    _sourceFile: pRow._sourceFile || 'Nómina',
+                    _cedula: rawId || (matchedDbRow ? (matchedDbRow[findBestKeyField(matchedDbRow, dbKeyOpt, 'id')] || '') : ''),
+                    _nombre: rawName || (matchedDbRow ? (matchedDbRow[findBestKeyField(matchedDbRow, dbKeyOpt, 'name')] || '') : ''),
+                    _sueldo: sueldoVal,
+                    _editedCells: {},
+                    data: mergedData
+                });
+            });
+
+            // Filtrar según modo seleccionado
+            if (filterMode === 'matches_only') {
+                state.matchedRows = allEvaluated.filter(r => r._matched);
+            } else if (filterMode === 'not_in_db') {
+                state.matchedRows = allEvaluated.filter(r => !r._matched);
+            } else {
+                state.matchedRows = allEvaluated;
+            }
+
+            updateKpis(matchedCount, state.payrollRecords.length - matchedCount);
+            renderResultsTable();
+        }
+
+        function updateKpis(matchedCount = null, unmatchedCount = null) {
+            const dbTotal = state.masterRecords.length;
+            const payTotal = state.payrollRecords.length;
+
+            if (matchedCount === null || unmatchedCount === null) {
+                matchedCount = state.matchedRows.filter(r => r._matched).length;
+                unmatchedCount = Math.max(0, payTotal - matchedCount);
+            }
+
+            document.getElementById('kpi-db-total').textContent = dbTotal.toLocaleString();
+            document.getElementById('kpi-db-sub').textContent = `${state.dbFiles.length} archivo(s) maestro(s)`;
+
+            document.getElementById('kpi-payroll-total').textContent = payTotal.toLocaleString();
+            document.getElementById('kpi-payroll-sub').textContent = `${state.payrollFiles.length} nómina(s) cargada(s)`;
+
+            document.getElementById('kpi-matched-total').textContent = matchedCount.toLocaleString();
+            document.getElementById('kpi-unmatched-total').textContent = unmatchedCount.toLocaleString();
+        }
+
+        // ==========================================
+        // RENDERIZADO DE TABLA (SOLO LECTURA)
+        // ==========================================
+        function renderResultsTable() {
+            const thead = document.getElementById('results-thead');
+            const tbody = document.getElementById('results-tbody');
+            const searchQuery = (document.getElementById('table-search')?.value || '').toLowerCase().trim();
+            const originFilter = document.getElementById('origin-filter')?.value || 'all';
+
+            thead.innerHTML = `
+                <tr>
+                    <th class="py-3.5 px-4 font-bold">Estado Cruce</th>
+                    <th class="py-3.5 px-4 font-bold">Cédula / ID</th>
+                    <th class="py-3.5 px-4 font-bold">Nombre Completo</th>
+                    <th class="py-3.5 px-4 font-bold">Sueldo / Monto</th>
+                    <th class="py-3.5 px-4 font-bold">Origen / Nómina</th>
+                </tr>
+            `;
+
+            const filtered = state.matchedRows.filter(row => {
+                if (originFilter === 'matched' && !row._matched) return false;
+                if (originFilter === 'unmatched' && row._matched) return false;
+                if (!searchQuery) return true;
+                return [row._cedula, row._nombre, row._sourceFile, String(row._sueldo)]
+                    .join(' ').toLowerCase().includes(searchQuery);
+            });
+
+            document.getElementById('visible-rows-count').textContent = filtered.length.toLocaleString();
+            const totalMonto = filtered.reduce((acc, row) => acc + (parseFloat(row._sueldo) || 0), 0);
+            document.getElementById('totals-summary').innerHTML = `
+                <span>Mostrando <strong>${filtered.length.toLocaleString()}</strong> registro(s)</span>
+                <span>Suma visible: <strong class="text-emerald-600 dark:text-emerald-400">$ ${totalMonto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
+            `;
+
+            if (!filtered.length) {
+                tbody.innerHTML = `
+                    <tr><td colspan="5" class="py-10 px-6 text-center text-slate-400">
+                        No hay registros que coincidan con el filtro actual.
+                    </td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(row => {
+                const statusBadge = row._matched
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" title="${escapeAttr(row._matchMethod || 'Coincidencia')}">✓ Coincide</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">! Sin match</span>`;
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                        <td class="py-3 px-4 whitespace-nowrap">${statusBadge}</td>
+                        <td class="py-3 px-4 font-mono whitespace-nowrap">${escapeHtml(row._cedula)}</td>
+                        <td class="py-3 px-4 font-medium">${escapeHtml(row._nombre)}</td>
+                        <td class="py-3 px-4 font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${Number(row._sueldo || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td class="py-3 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">${escapeHtml(row._sourceFile)}</td>
+                    </tr>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // EXPORTACIÓN A EXCEL (.XLSX) EDITABLE
+        // ==========================================
+        function exportEditableExcel() {
+            if (!state.matchedRows.length) {
+                showToast('No hay filas en la tabla para exportar.', 'warning');
+                return;
+            }
+            if (!window.XLSX) {
+                showToast('Librería SheetJS no disponible.', 'error');
+                return;
+            }
+
+            const exportData = state.matchedRows.map(r => {
+                const obj = {
+                    'Estado Cruce': r._matched ? 'Coincide con BD' : 'No encontrado en BD',
+                    'Cédula / ID': r._cedula,
+                    'Nombre Completo': r._nombre,
+                    'Sueldo / Monto': Number(r._sueldo || 0),
+                    'Origen / Nómina': r._sourceFile
+                };
+                if (r.data && typeof r.data === 'object') {
+                    Object.entries(r.data).forEach(([key, value]) => {
+                        if (!(key in obj)) obj[key] = value ?? '';
+                    });
+                }
+                return obj;
+            });
+
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Nominas_Filtradas');
+
+            const timestamp = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `Nominas_Filtradas_JMACF_${timestamp}.xlsx`);
+            showToast('Excel .XLSX descargado correctamente.', 'success');
+        }
+
+        async function copySourceCodeToClipboard() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(fullHtml);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = fullHtml;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                showToast('Código HTML completo copiado al portapapeles.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo copiar automáticamente; usa Descargar Código HTML.', 'warning');
+            }
+        }
+
+        function downloadStandaloneHtml() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Archivo index.html descargado para GitHub Pages.', 'success');
+        }
+
+        // ==========================================
+        // DATOS DE EJEMPLO Y LIMPIEZA
+        // ==========================================
+        function loadPayrollDemoData() {
+            state.dbFiles = [{
+                id: 'demo_db',
+                name: 'Base_Maestra_Ejemplo.xlsx',
+                size: 4096,
+                columns: ['Cedula', 'Nombre', 'Departamento'],
+                rows: [
+                    { Cedula: '001-1122334-5', Nombre: 'JUAN CARLOS PEREZ GOMEZ', Departamento: 'Operaciones' },
+                    { Cedula: '001-9988776-1', Nombre: 'MARIA ELENA RODRIGUEZ', Departamento: 'Finanzas' },
+                    { Cedula: '402-2233445-9', Nombre: 'CARLOS ANDRES MEJIA', Departamento: 'TI' },
+                    { Cedula: '001-5566778-2', Nombre: 'ANA LUCIA SANTOS DIAZ', Departamento: 'Recursos Humanos' }
+                ]
+            }];
+
+            state.payrollFiles = [{
+                id: 'demo_pay_1',
+                name: 'Nomina_Quincena_01.xlsx',
+                size: 2048,
+                columns: ['Cedula', 'Nombre', 'Sueldo'],
+                rows: [
+                    { Cedula: '00111223345', Nombre: 'Juan Carlos Perez Gomez', Sueldo: '45000' },
+                    { Cedula: '001-9988776-1', Nombre: 'Maria E. Rodriguez', Sueldo: '62000' },
+                    { Cedula: '001-0001112-3', Nombre: 'PEDRO JOSE CASTILLO', Sueldo: '38500' }
+                ]
+            }];
+
+            rebuildMasterAndPayroll();
+            refreshKeySelectors();
+            runPayrollMatching();
+            renderFilesLists();
+            showToast('Datos de ejemplo cargados y cruzados.', 'success');
+        }
+
+        function clearAllData() {
+            state.dbFiles = [];
+            state.payrollFiles = [];
+            state.masterRecords = [];
+            state.payrollRecords = [];
+            state.matchedRows = [];
+            state.customColumns = [];
+            document.getElementById('table-search').value = '';
+            document.getElementById('origin-filter').value = 'all';
+            refreshKeySelectors();
+            renderFilesLists();
+            updateKpis(0, 0);
+            renderResultsTable();
+            showToast('Todos los datos han sido limpiados.', 'info');
+        }
+
+        // ==========================================
+        // UTILIDADES DE ESCAPE
+        // ==========================================
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str).replace(/`/g, '&#96;');
+        }
+    </script>
+</body>
+</html>
