@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JMACF DataSync AI | Plataforma de conciliación</title>
+    <title>JMACF DataSync | Plataforma de conciliación</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -89,45 +89,6 @@
 
     <!-- Notificaciones Toast flotantes -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-    <!-- Modal de Configuración Gemini AI -->
-    <div id="ai-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-3">
-                    <div class="p-2.5 rounded-xl bg-blue-500/10 text-blue-500">
-                        <i data-lucide="sparkles" class="w-6 h-6"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-bold">Asistente Inteligente Gemini AI</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Estandarización de nombres, cargos y conflictos entre nóminas</p>
-                    </div>
-                </div>
-                <button onclick="toggleModal('ai-modal', false)" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            
-            <div class="space-y-4 text-sm">
-                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
-                    El motor local filtra tus nóminas contra tu Base de Datos Maestra sin necesidad de internet. Si conectas una API Key gratuita de Google AI Studio, <strong>Gemini AI</strong> estandarizará nombres propios, limpiará abreviaturas y resolverá conflictos entre múltiples nóminas antes de exportar tu Excel:
-                </p>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Google Gemini API Key (Opcional)</label>
-                    <input type="password" id="gemini-api-key" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-                    <p class="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1">
-                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i>
-                        Privacidad total: tu clave solo se guarda en la memoria temporal de esta pestaña.
-                    </p>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button onclick="saveApiKey()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition flex items-center gap-2">
-                        <i data-lucide="check" class="w-4 h-4"></i> Guardar Configuración
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- Modal para Agregar Nueva Columna Personalizada -->
     <div id="column-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
@@ -221,7 +182,7 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-1.5">
-                            <span class="font-bold text-base tracking-tight">JMACF DataSync AI</span>
+                            <span class="font-bold text-base tracking-tight">JMACF DataSync</span>
                         </div>
                         <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">PLATAFORMA DE CONCILIACIÓN · v2.2</p>
                     </div>
@@ -317,17 +278,13 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <span id="ai-status-badge" class="text-[11px] font-semibold text-slate-500 px-2">Motor local</span>
-                <button onclick="toggleModal('ai-modal', true)" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5">
-                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i> Configuración IA
-                </button>
                 <button onclick="clearAllData()" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     Limpiar
                 </button>
-                <button id="ai-clean-btn" onclick="runGeminiSmartEnhance()" class="px-3.5 py-2 rounded-xl bg-blue-600/10 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-semibold transition flex items-center gap-1.5">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                    Estandarizar con IA
+                <button id="standardize-local-btn" onclick="standardizeLocally()" class="px-3.5 py-2 rounded-xl bg-blue-600/10 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i data-lucide="wand-sparkles" class="w-3.5 h-3.5"></i>
+                    Estandarizar datos
                 </button>
                 <button onclick="exportEditableExcel()" class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
@@ -527,7 +484,6 @@
             payrollRecords: [], // Registros unificados de Nóminas
             matchedRows: [],    // Filas resultantes del cruce/filtrado (editables)
             customColumns: [],  // Columnas agregadas manualmente por el usuario
-            geminiApiKey: '',
             pdfCancelRequested: false
         };
 
@@ -613,22 +569,6 @@
                 el.classList.remove('flex');
             }
             if (window.lucide) lucide.createIcons();
-        }
-
-        function saveApiKey() {
-            const val = document.getElementById('gemini-api-key').value.trim();
-            state.geminiApiKey = val;
-            const badge = document.getElementById('ai-status-badge');
-            if (val) {
-                badge.textContent = 'Gemini AI';
-                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-500 font-bold';
-                showToast('API Key de Gemini configurada para esta sesión.', 'success');
-            } else {
-                badge.textContent = 'Local';
-                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500';
-                showToast('Modo local activado (sin API Key).', 'info');
-            }
-            toggleModal('ai-modal', false);
         }
 
         function updateSimilarityLabel(val) {
@@ -1346,77 +1286,44 @@
         }
 
         // ==========================================
-        // ESTANDARIZACIÓN (LOCAL O GEMINI AI)
+        // ESTANDARIZACIÓN LOCAL DETERMINÍSTICA
         // ==========================================
-        async function runGeminiSmartEnhance() {
+        function standardizeLocally() {
             if (!state.matchedRows.length) {
                 showToast('No hay registros en la tabla para estandarizar.', 'warning');
                 return;
             }
 
-            const btn = document.getElementById('ai-clean-btn');
-            btn.disabled = true;
-
-            if (!state.geminiApiKey) {
-                // Limpieza local inteligente (Title Case en nombres, formato de cédula RD)
-                state.matchedRows.forEach(row => {
-                    if (row._nombre) {
-                        row._nombre = row._nombre
-                            .toLowerCase()
-                            .replace(/\s+/g, ' ')
-                            .trim()
-                            .replace(/ \w+/g, w => w.charAt(0).toUpperCase() + w.slice(1));
+            let changed = 0;
+            state.matchedRows.forEach(row => {
+                if (row._nombre) {
+                    const cleanedName = String(row._nombre)
+                        .toLocaleLowerCase('es')
+                        .replace(/\s+/g, ' ')
+                        .trim()
+                        .replace(/(^|[\s'-])(\p{L})/gu, (match, separator, letter) => separator + letter.toLocaleUpperCase('es'));
+                    if (cleanedName !== row._nombre) {
+                        row._nombre = cleanedName;
                         row._editedCells.nombre = true;
+                        changed++;
                     }
-                    const digits = normalizeCedula(row._cedula);
-                    if (digits.length === 11) {
-                        row._cedula = `${digits.slice(0, 3)}-${digits.slice(3, 10)}-${digits.slice(10)}`;
-                        row._editedCells.cedula = true;
-                    }
-                });
-                renderResultsTable();
-                btn.disabled = false;
-                showToast('Nombres y cédulas estandarizados localmente.', 'success');
-                return;
-            }
-
-            try {
-                showToast('Estandarizando nombres con Gemini AI...', 'info');
-                const sample = state.matchedRows.slice(0, 40).map((r, i) => ({ index: i, nombre: r._nombre }));
-                const resp = await fetch(
-                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: [{
-                                parts: [{
-                                    text: `Estandariza estos nombres propios en español (Title Case limpio, sin espacios dobles ni abreviaturas rotas) y devuélveme ÚNICAMENTE un JSON array con objetos { "index": number, "nombre": string }: ${JSON.stringify(sample)}`
-                                }]
-                            }],
-                            generationConfig: { responseMimeType: 'application/json' }
-                        })
-                    }
-                );
-                const json = await resp.json();
-                const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-                const parsed = JSON.parse(rawText);
-                if (Array.isArray(parsed)) {
-                    parsed.forEach(item => {
-                        if (typeof item.index === 'number' && state.matchedRows[item.index] && item.nombre) {
-                            state.matchedRows[item.index]._nombre = String(item.nombre).trim();
-                            state.matchedRows[item.index]._editedCells.nombre = true;
-                        }
-                    });
-                    renderResultsTable();
-                    showToast('Nombres estandarizados con Gemini AI.', 'success');
                 }
-            } catch (err) {
-                console.error(err);
-                showToast('Error al conectar con Gemini AI; se aplicó limpieza local.', 'warning');
-            } finally {
-                btn.disabled = false;
-            }
+
+                const digits = normalizeCedula(row._cedula);
+                if (digits.length === 11) {
+                    const formatted = `${digits.slice(0, 3)}-${digits.slice(3, 10)}-${digits.slice(10)}`;
+                    if (formatted !== row._cedula) {
+                        row._cedula = formatted;
+                        row._editedCells.cedula = true;
+                        changed++;
+                    }
+                }
+            });
+
+            renderResultsTable();
+            showToast(changed
+                ? `Estandarización local completada: ${changed} cambio(s).`
+                : 'Los datos ya estaban estandarizados.', 'success');
         }
 
         // ==========================================
