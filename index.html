@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JMACF DataSync AI | Filtrado de Nóminas & Base de Datos</title>
+    <title>JMACF DataSync AI | Plataforma de conciliación</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -60,6 +60,29 @@
             background-color: rgba(16, 185, 129, 0.14) !important;
             border: 1px solid rgba(16, 185, 129, 0.55) !important;
         }
+
+        /* Identidad visual empresarial */
+        :root { color-scheme: light; }
+        body { background: #f3f6fa !important; color: #172338 !important; }
+        aside { background: #10233f !important; color: #e8eef7 !important; border-color: #233a5b !important; }
+        aside .border-slate-200, aside .dark\:border-slate-800 { border-color: #29415f !important; }
+        aside .text-slate-500, aside .dark\:text-slate-400, aside .text-slate-400 { color: #a9b9ce !important; }
+        aside .bg-slate-100, aside .dark\:bg-slate-800, aside .bg-slate-100\/80 { background: #1a3455 !important; }
+        aside select { background: #10233f !important; color: #f1f5f9 !important; border-color: #3a5271 !important; }
+        main { background: #f3f6fa !important; }
+        main header { background: rgba(255,255,255,.96) !important; border-color: #dce4ee !important; box-shadow: 0 2px 10px rgba(16,35,63,.04); }
+        main .bg-white, main .dark\:bg-slate-900 { background: #fff !important; }
+        main .border-slate-200, main .dark\:border-slate-800 { border-color: #dce4ee !important; }
+        main .rounded-2xl { border-radius: 12px !important; }
+        main .shadow-sm { box-shadow: 0 2px 8px rgba(16,35,63,.045) !important; }
+        #drop-zone-db, #drop-zone-payroll { background: #f8fbff !important; border-color: #b8c9df !important; border-radius: 10px !important; }
+        #drop-zone-db:hover, #drop-zone-payroll:hover { background: #eff6ff !important; border-color: #4777b8 !important; }
+        button, input, select { border-radius: 8px; }
+        button { transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+        button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(37,99,235,.22); outline-offset: 1px; }
+        .glass-panel { backdrop-filter: none; -webkit-backdrop-filter: none; }
+        @media (min-width: 1024px) { aside { min-height: 100vh; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col lg:flex-row">
@@ -193,14 +216,14 @@
             <!-- Brand Header -->
             <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white font-extrabold shadow-lg shadow-blue-600/20">
+                    <div class="w-10 h-10 rounded-lg bg-blue-700 flex items-center justify-center text-white font-bold shadow-sm">
                         JM
                     </div>
                     <div>
                         <div class="flex items-center gap-1.5">
                             <span class="font-bold text-base tracking-tight">JMACF DataSync AI</span>
                         </div>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">by Sr JMACF · v2.1</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">PLATAFORMA DE CONCILIACIÓN · v2.2</p>
                     </div>
                 </div>
                 <button id="theme-toggle" title="Cambiar tema Claro / Oscuro" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
@@ -209,33 +232,8 @@
                 </button>
             </div>
 
-            <!-- Acciones Rápidas & Reglas de Cruce -->
-            <div class="p-4 space-y-5">
-                <div>
-                    <p class="px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Acciones Rápidas</p>
-                    <div class="space-y-1.5">
-                        <button onclick="loadPayrollDemoData()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600/15 to-emerald-500/15 hover:from-blue-600/25 hover:to-emerald-500/25 border border-blue-500/25 text-blue-600 dark:text-blue-400 font-semibold text-xs transition text-left">
-                            <i data-lucide="wand-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>
-                            <span>Cargar Datos de Ejemplo</span>
-                        </button>
-                        <button onclick="toggleModal('ai-modal', true)" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium text-xs transition text-left">
-                            <span class="flex items-center gap-3">
-                                <i data-lucide="sparkles" class="w-4 h-4 text-blue-500"></i>
-                                Asistente Gemini AI
-                            </span>
-                            <span id="ai-status-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500">Local</span>
-                        </button>
-                        <button onclick="copySourceCodeToClipboard()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium text-xs transition text-left">
-                            <i data-lucide="copy" class="w-4 h-4 text-emerald-500 shrink-0"></i>
-                            <span>Copiar Código HTML</span>
-                        </button>
-                        <button onclick="downloadStandaloneHtml()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium text-xs transition text-left">
-                            <i data-lucide="github" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                            <span>Descargar Código HTML (GitHub Pages)</span>
-                        </button>
-                    </div>
-                </div>
-
+            <!-- CONFIGURACIÓN DEL PROCESO -->
+            <div class="p-4">
                 <!-- Panel de Mapeo y Reglas de Filtrado -->
                 <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-4">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
@@ -312,14 +310,18 @@
         <header class="bg-white/85 dark:bg-slate-900/85 glass-panel border-b border-slate-200 dark:border-slate-800 px-6 py-4 sticky top-0 z-30 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
-                    Filtrado Inteligente de Nóminas contra Base de Datos Maestra
+                    Centro de conciliación de nóminas
                 </h1>
                 <p class="text-xs text-slate-500 dark:text-slate-400">
-                    Cruza múltiples nóminas en <strong>Excel o PDF</strong> contra tu Base Maestra, edita cualquier dato en vivo y descarga tu archivo <strong>.XLSX</strong> 100% libre y editable.
+                    Gestión y validación de archivos frente a una base maestra. Consolida registros, revisa coincidencias y genera reportes editables.
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="clearAllData()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5">
+                <span id="ai-status-badge" class="text-[11px] font-semibold text-slate-500 px-2">Motor local</span>
+                <button onclick="toggleModal('ai-modal', true)" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5">
+                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i> Configuración IA
+                </button>
+                <button onclick="clearAllData()" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     Limpiar
                 </button>
@@ -327,7 +329,7 @@
                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                     Estandarizar con IA
                 </button>
-                <button onclick="exportEditableExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition flex items-center gap-2">
+                <button onclick="exportEditableExcel()" class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                     Descargar Excel Editable (.xlsx)
                 </button>
@@ -338,7 +340,7 @@
 
             <!-- KPI SUMMARY CARDS -->
             <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm flex items-center justify-between">
                     <div>
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Registros en Base Maestra</p>
                         <h2 id="kpi-db-total" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">0</h2>
@@ -349,7 +351,7 @@
                     </div>
                 </div>
 
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm flex items-center justify-between">
                     <div>
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Registros en Nóminas</p>
                         <h2 id="kpi-payroll-total" class="text-2xl font-extrabold mt-1">0</h2>
@@ -360,7 +362,7 @@
                     </div>
                 </div>
 
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm flex items-center justify-between">
                     <div>
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Coincidencias Filtradas</p>
                         <h2 id="kpi-matched-total" class="text-2xl font-extrabold text-emerald-500 mt-1">0</h2>
@@ -371,7 +373,7 @@
                     </div>
                 </div>
 
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm flex items-center justify-between">
                     <div>
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pendientes / No Encontrados</p>
                         <h2 id="kpi-unmatched-total" class="text-2xl font-extrabold text-amber-500 mt-1">0</h2>
@@ -387,13 +389,13 @@
             <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 
                 <!-- PASO 1: BASE DE DATOS MAESTRA -->
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col shadow-sm">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2.5">
                             <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider">Paso 1</span>
                             <div>
                                 <h3 class="text-sm font-bold">Base de Datos Maestra</h3>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Padrón principal contra el cual se filtrarán las nóminas (.xlsx, .xls, .csv)</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Fuente de referencia para validar los registros</p>
                             </div>
                         </div>
                         <span id="db-files-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500">0 archivo(s)</span>
@@ -404,7 +406,7 @@
                         <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 mx-auto flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
                             <i data-lucide="database-backup" class="w-5 h-5"></i>
                         </div>
-                        <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Arrastra o selecciona tu Base de Datos Maestra (.xlsx, .xls, .csv)</p>
+                        <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Selecciona la base de datos maestra</p>
                         <p class="text-[11px] text-slate-400 mt-0.5">Haz clic en el ícono del ojo para inspeccionar columnas y filas</p>
                     </div>
 
@@ -412,13 +414,13 @@
                 </div>
 
                 <!-- PASO 2: NÓMINAS A FILTRAR -->
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col shadow-sm">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2.5">
                             <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold uppercase tracking-wider">Paso 2</span>
                             <div>
                                 <h3 class="text-sm font-bold">Nóminas a Filtrar</h3>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Sube múltiples archivos de nómina simultáneamente (.xlsx, .xls, .csv, .pdf)</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Incorpora los archivos que deseas conciliar</p>
                             </div>
                         </div>
                         <span id="payroll-files-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500">0 archivo(s)</span>
@@ -429,7 +431,7 @@
                         <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 mx-auto flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
                             <i data-lucide="file-plus-2" class="w-5 h-5"></i>
                         </div>
-                        <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Arrastra o selecciona tus Nóminas (.xlsx, .xls, .csv, .pdf)</p>
+                        <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Selecciona uno o varios archivos de nómina</p>
                         <p class="text-[11px] text-slate-400 mt-0.5">Se unifican entre sí y se filtran contra la Base Maestra del Paso 1</p>
                     </div>
 
@@ -439,7 +441,7 @@
             </section>
 
             <!-- TABLA DE RESULTADOS INTERACTIVA Y 100% EDITABLE -->
-            <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+            <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
                 <!-- Barra de Herramientas y Edición -->
                 <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                     <div>
@@ -1476,8 +1478,7 @@
         }
 
         function downloadStandaloneHtml() {
-            const fullHtml = '<!DOCTYPE html>
-' + document.documentElement.outerHTML;
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
             const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
