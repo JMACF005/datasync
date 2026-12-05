@@ -13,6 +13,40 @@ main{max-width:1540px;margin:auto;padding:30px clamp(14px,3vw,42px) 64px}.intro{
 .controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:20px}.field label{display:block;font-size:11px;font-weight:800;color:#68758c;margin-bottom:7px}.field select,.field input{width:100%;border:1px solid #ead5e4;border-radius:10px;background:#fff;padding:11px 12px;font-size:13px;color:#172338;outline:none}.field select:focus,.field input:focus,.filters input:focus,.filters select:focus{border-color:#e84e91;box-shadow:0 0 0 3px #e84e911a}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:19px}.btn{border:0;border-radius:11px;padding:12px 17px;font-size:13px;font-weight:800;cursor:pointer;transition:.15s}.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 15px #172b5215}.primary{background:linear-gradient(120deg,#b64cc0,#e84e91);color:#fff}.secondary{background:#fce7f3;color:#a13a78}.danger{background:#fff0f7;color:#b83280}.btn:disabled{opacity:.45;cursor:not-allowed}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}.kpi{background:#fff;border:1px solid #e4eaf3;border-radius:16px;padding:17px 19px;box-shadow:0 5px 18px #203b6808;position:relative}.kpi:after{content:'';position:absolute;width:4px;inset:0 auto 0 0;background:linear-gradient(#e84e91,#b36be0)}.kpi span{display:block;color:#718098;font-size:11px;font-weight:800}.kpi strong{display:block;font-family:Manrope,sans-serif;font-size:27px;margin-top:7px;color:#1a2948;font-variant-numeric:tabular-nums}.tablepanel{margin-top:18px;padding:0;overflow:hidden}.tablehead{padding:18px 21px;border-bottom:1px solid #e7edf5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(90deg,#fff,#f9fbff)}.tablehead h3{margin:0;font-family:Manrope,sans-serif;font-size:16px}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters input,.filters select{border:1px solid #d8e1ee;border-radius:10px;padding:10px 12px;font-size:12px;background:#fff;min-width:160px;outline:none}.scroll{overflow:auto;max-height:660px}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th{position:sticky;top:0;background:#fceaf4;color:#856b88;text-align:left;padding:13px 14px;font-size:10px;letter-spacing:.65px;text-transform:uppercase;z-index:1}td{padding:12px 14px;border-top:1px solid #f7eaf2;color:#34425b}tbody tr:hover{background:#fff6fb}.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:900}.ok{background:#e1f8f1;color:#087b65}.no{background:#fff3d9;color:#986211}.empty{text-align:center;color:#718098;padding:40px 16px;white-space:normal}.notice{margin-top:15px;padding:13px 15px;border-radius:12px;background:#fff0f7;color:#9a407b;font-size:12px;line-height:1.6;border:1px solid #f8dceb}.error{background:#fff0f1;color:#a51e38;border-color:#ffe0e4}.success{background:#fff0f7;color:#087b65;border-color:#f4d8e8}.hidden{display:none!important}footer{text-align:center;color:#94a3b8;font-size:11px;padding:27px}
 @media(max-width:1000px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.grid,.controls{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.intro h2{font-size:24px}.tablehead{align-items:flex-start}.filters{width:100%}.filters input,.filters select{flex:1;min-width:130px}}
+
+/* ✨ Edición coqueta: zona de carga tipo boutique */
+.top{background:linear-gradient(120deg,#3f174d 0%,#8f3d91 45%,#f06aa8 100%);box-shadow:0 12px 35px #9d3d7b30}
+.logo{box-shadow:0 5px 16px #35143c55;border:1px solid #ffffff55;transform:rotate(-3deg)}
+.intro h2{background:linear-gradient(90deg,#61276d,#d64f9a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel{border:1px solid #f3cde3;border-radius:24px;box-shadow:0 12px 32px #b84c8a12;transition:transform .2s,box-shadow .2s}
+.panel:hover{box-shadow:0 16px 38px #b84c8a1c}
+.panel h3{color:#692c75}
+.grid .panel{position:relative;overflow:hidden}
+.grid .panel:before{content:"✧";position:absolute;right:18px;top:10px;color:#e9a2cc;font-size:34px;opacity:.65}
+.drop{position:relative;overflow:hidden;border:2px dashed #e7a6ce;border-radius:23px;padding:28px 18px 24px;background:linear-gradient(145deg,#fff8fd 0%,#f9edff 52%,#ffeaf5 100%);box-shadow:inset 0 0 0 5px #fff9;transition:all .2s}
+.drop:before{content:"♡  ✨  ♡";display:block;color:#d66cab;font-size:19px;letter-spacing:5px;margin-bottom:12px}
+.drop:hover{transform:translateY(-2px);border-color:#d84f9a;background:linear-gradient(145deg,#fff2fa,#f2e6ff,#ffe2f1);box-shadow:0 10px 24px #d45b9b1b}
+.drop strong{font-family:Manrope,sans-serif;color:#783581;font-size:16px;margin-bottom:9px}
+.drop span.muted{color:#a06b9b}
+.drop input{margin:17px auto 0;max-width:100%;padding:10px;border:1px solid #efc6df;border-radius:14px;background:#fff;color:#85528a;box-shadow:0 4px 12px #b85b8e12}
+.drop input::file-selector-button{border:0;border-radius:11px;padding:10px 14px;margin-right:10px;background:linear-gradient(120deg,#b86bd0,#ed75ad);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 4px 12px #c55d9b2b}
+.files{background:#fff7fc;border:1px solid #f5d9e9;border-radius:13px;padding:10px 12px;color:#95658d}
+.controls{gap:15px}
+.field label{color:#8e5790;font-size:11px;letter-spacing:.45px}
+.field select,.field input,.filters input,.filters select{border-color:#efd2e5;border-radius:13px;background:#fffaff}
+.btn{border-radius:14px;padding:13px 19px}
+.primary{background:linear-gradient(120deg,#a64ec2,#ed5ca0);box-shadow:0 7px 17px #d24b982b}
+.secondary{background:linear-gradient(120deg,#f7e5ff,#ffe4f2);color:#913b91}
+.danger{background:#fff0f7;color:#b83b85;border:1px solid #f4d1e5}
+.kpi{border-color:#f2d8e9;border-radius:20px;box-shadow:0 8px 22px #c65c9610}
+.kpi:after{width:5px;border-radius:0 8px 8px 0;background:linear-gradient(#ec68a9,#b875db)}
+.kpi strong{color:#7c347f}
+.tablehead{background:linear-gradient(90deg,#fff5fb,#f8efff)}
+th{background:#f8e5f4;color:#8d5790}
+tbody tr:hover{background:#fff5fb}
+.notice{border-radius:16px;background:linear-gradient(100deg,#fff0f8,#f7efff);border-color:#f2d2e8;color:#92518b}
+@media(max-width:620px){.drop{padding:23px 12px}.drop input::file-selector-button{display:block;margin:0 auto 8px}}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -27,13 +61,13 @@ main{max-width:1540px;margin:auto;padding:30px clamp(14px,3vw,42px) 64px}.intro{
  <section class="intro"><h2>Centro de conciliación</h2><p>Carga tu base maestra y una o varias nóminas. DataSync compara cédulas e identifica coincidencias por nombre cuando no encuentra una cédula exacta. La tabla es de consulta; el Excel descargado sí se puede editar.</p></section>
  <section class="grid">
   <article class="panel">
-   <h3>1. Base de datos maestra</h3><p class="muted">Archivo de referencia con el listado oficial de personas, cédulas y datos que quieres validar.</p>
-   <div class="drop"><strong>Selecciona tu archivo maestro</strong><span class="muted">Excel (.xlsx, .xls), CSV o PDF</span><input id="masterFiles" type="file" accept=".xlsx,.xls,.csv,.pdf" multiple></div>
+   <h3>1. Base de datos maestra</h3><p class="muted">Tu tesoro de datos: personas, cédulas y toda la información que vamos a cruzar.</p>
+   <div class="drop"><strong>💗 Elige tu archivo de referencia</strong><span class="muted">Excel (.xlsx, .xls), CSV o PDF</span><input id="masterFiles" type="file" accept=".xlsx,.xls,.csv,.pdf" multiple></div>
    <div id="masterList" class="files">No hay archivos cargados.</div>
   </article>
   <article class="panel">
-   <h3>2. Nóminas a conciliar</h3><p class="muted">Puedes cargar varias nóminas. DataSync las unifica y compara cada registro contra la base maestra.</p>
-   <div class="drop"><strong>Selecciona una o varias nóminas</strong><span class="muted">Excel (.xlsx, .xls), CSV o PDF</span><input id="payrollFiles" type="file" accept=".xlsx,.xls,.csv,.pdf" multiple></div>
+   <h3>2. Nóminas a conciliar</h3><p class="muted">Carga una o varias nóminas y deja que DataSync las organice con cariño y precisión.</p>
+   <div class="drop"><strong>🌸 Añade tus archivos de nómina</strong><span class="muted">Excel (.xlsx, .xls), CSV o PDF</span><input id="payrollFiles" type="file" accept=".xlsx,.xls,.csv,.pdf" multiple></div>
    <div id="payrollList" class="files">No hay archivos cargados.</div>
   </article>
  </section>
